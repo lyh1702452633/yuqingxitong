@@ -1,31 +1,302 @@
 {% extends 'base_layout.html' %}
 {% block content %}
 <style>
-  .content-wrapper{max-width:100%;padding:0 16px}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  .card{border:1px solid #e5e7eb;background:#fff;border-radius:6px;overflow:hidden}
-  .card-header{padding:12px 16px;font-weight:600;background:#f8fafc}
-  .card-body{padding:12px 16px;font-size:13px;color:#4b5563}
-  .actions{padding:12px 16px;border-top:1px dashed #e5e7eb;display:flex;gap:8px}
-  .toolbar{display:flex;justify-content:flex-end;margin:12px 0}
+  /* 全局容器：深色科技背景 */
+  .tech-container {
+    position: relative;
+    width: 100%;
+    min-height: 85vh;
+    background: radial-gradient(circle at center, #0b1120 0%, #0f172a 100%);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px;
+    color: #fff;
+  }
+
+  /* 背景网格装饰 */
+  .tech-grid {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+      linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* 雷达扫描背景 */
+  .radar-bg {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 800px; height: 800px;
+    border-radius: 50%;
+    border: 1px solid rgba(56, 189, 248, 0.1);
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .radar-bg::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: conic-gradient(from 0deg, transparent 0deg, transparent 270deg, rgba(56, 189, 248, 0.1) 360deg);
+    border-radius: 50%;
+    animation: radarSpin 4s linear infinite;
+  }
+  .radar-circle {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(56, 189, 248, 0.1);
+    border-radius: 50%;
+  }
+  .radar-circle:nth-child(1) { width: 200px; height: 200px; }
+  .radar-circle:nth-child(2) { width: 400px; height: 400px; }
+  .radar-circle:nth-child(3) { width: 600px; height: 600px; }
+
+  @keyframes radarSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* 标题区域 */
+  .tech-header {
+    z-index: 10;
+    text-align: center;
+    margin-bottom: 30px;
+    animation: fadeInDown 1s ease-out;
+  }
+  
+  .tech-title {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+    margin-bottom: 8px;
+  }
+  
+  .tech-subtitle {
+    font-size: 14px;
+    color: #94a3b8;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* 顶部操作栏 */
+  .action-bar {
+    width: 100%; max-width: 1200px; 
+    display: flex; justify-content: flex-end; 
+    margin-bottom: 30px; z-index: 10;
+    animation: fadeIn 1s ease-out;
+  }
+
+  /* 卡片网格 */
+  .tech-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 25px;
+    width: 100%;
+    max-width: 1200px;
+    z-index: 10;
+    padding-bottom: 40px;
+  }
+
+  /* 爬虫卡片 */
+  .crawler-card {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .crawler-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    border-color: rgba(56, 189, 248, 0.5);
+  }
+  .crawler-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .crawler-card:hover::before { opacity: 1; }
+
+  .card-header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-title-text {
+    font-size: 18px;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+  .card-key {
+    font-family: monospace;
+    font-size: 12px;
+    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 8px;
+  }
+  
+  .status-badge {
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .status-active { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .status-inactive { background: rgba(100, 116, 139, 0.2); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.3); }
+
+  .card-body {
+    padding: 20px;
+    flex: 1;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  .config-box {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(56, 189, 248, 0.1);
+    border-radius: 6px;
+    padding: 10px;
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #a5b4fc;
+    max-height: 100px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+  }
+
+  .card-actions {
+    padding: 15px 20px;
+    background: rgba(15, 23, 42, 0.4);
+    border-top: 1px solid rgba(56, 189, 248, 0.1);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  /* 按钮样式 */
+  .tech-btn {
+    background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+    color: white;
+    border: none;
+    padding: 0 20px;
+    height: 38px;
+    line-height: 38px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+  .tech-btn:hover {
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
+    transform: translateY(-2px);
+    color: white;
+  }
+  
+  .tech-btn-sm {
+    padding: 0 12px;
+    height: 28px;
+    line-height: 26px;
+    font-size: 12px;
+    border-radius: 4px;
+    background: transparent;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: #38bdf8;
+    box-shadow: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .tech-btn-sm:hover { background: rgba(56, 189, 248, 0.15); color: #fff; border-color: #38bdf8; }
+  
+  .tech-btn-edit { border-color: #10b981; color: #10b981; }
+  .tech-btn-edit:hover { background: rgba(16, 185, 129, 0.15); color: #fff; border-color: #10b981; }
+  
+  .tech-btn-del { border-color: #ef4444; color: #ef4444; }
+  .tech-btn-del:hover { background: rgba(239, 68, 68, 0.15); color: #fff; border-color: #ef4444; }
+
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 </style>
-<div class="content-wrapper">
-  <h2>爬虫管理</h2>
-  <div class="toolbar">
-    <button id="addBtn" class="layui-btn layui-bg-blue">新增爬虫</button>
+
+<div class="tech-container">
+  <div class="tech-grid"></div>
+  <div class="radar-bg">
+    <div class="radar-circle"></div>
+    <div class="radar-circle"></div>
+    <div class="radar-circle"></div>
   </div>
-  <div class="grid">
+
+  <div class="tech-header">
+    <div class="tech-title">爬虫管理</div>
+    <div class="tech-subtitle">WEB CRAWLER MANAGEMENT CENTER</div>
+  </div>
+  
+  {% if current_user.is_admin %}
+  <div class="action-bar">
+    <button id="addBtn" class="tech-btn">
+      <i class="layui-icon layui-icon-add-1" style="margin-right:5px;"></i> 新增爬虫
+    </button>
+  </div>
+  {% endif %}
+
+  <div class="tech-card-grid">
     {% for c in crawlers %}
-    <div class="card">
-      <div class="card-header">{{ c.name }} <small style="color:#64748b">({{ c.key }})</small></div>
-      <div class="card-body">
-        <div>状态：{{ '启用' if c.enabled else '停用' }}</div>
-        <div>配置：<pre style="white-space:pre-wrap">{{ c.config_json or '{}' }}</pre></div>
+    <div class="crawler-card">
+      <div class="card-header">
+        <div>
+          <span class="card-title-text">{{ c.name }}</span>
+          <span class="card-key">{{ c.key }}</span>
+        </div>
+        <span class="status-badge {{ 'status-active' if c.enabled else 'status-inactive' }}">
+          {{ 'RUNNING' if c.enabled else 'STOPPED' }}
+        </span>
       </div>
-      <div class="actions">
-        <a href="{{ url_for('admin.crawlers_edit', id=c.id) }}" class="layui-btn layui-bg-green layui-btn-xs">编辑</a>
-        <a href="{{ url_for('admin.crawlers_delete', id=c.id) }}" class="layui-btn layui-btn-danger layui-btn-xs" onclick="return confirm('确定删除？')">删除</a>
-        <button class="layui-btn layui-btn-primary layui-btn-xs" onclick="testCrawler({{ c.id }})">检测</button>
+      <div class="card-body">
+        <div style="margin-bottom: 5px; color: #94a3b8; font-size: 12px;">CONFIGURATION</div>
+        <div class="config-box">{{ c.config_json or '{}' }}</div>
+      </div>
+      <div class="card-actions">
+        {% if current_user.is_admin %}
+        <button class="tech-btn-sm" onclick="testCrawler({{ c.id }})">
+          <i class="layui-icon layui-icon-engine" style="margin-right:4px;"></i> 检测
+        </button>
+        <a href="{{ url_for('admin.crawlers_edit', id=c.id) }}" class="tech-btn-sm tech-btn-edit">
+          <i class="layui-icon layui-icon-edit" style="margin-right:4px;"></i> 编辑
+        </a>
+        <a href="{{ url_for('admin.crawlers_delete', id=c.id) }}" class="tech-btn-sm tech-btn-del" onclick="return confirm('确定删除该爬虫？')">
+          <i class="layui-icon layui-icon-delete" style="margin-right:4px;"></i> 删除
+        </a>
+        {% else %}
+        <span style="color:#64748b; font-size: 12px;">只读权限</span>
+        {% endif %}
       </div>
     </div>
     {% endfor %}
@@ -37,29 +308,86 @@
 <script>
 layui.use(['layer','form'], function(){
   var layer = layui.layer, form = layui.form;
+  
+  // 注入弹窗样式
+  var style = document.createElement('style');
+  style.innerHTML = `
+    .tech-layer-content { background: #0f172a; color: #e2e8f0; padding: 20px; }
+    .tech-form-row { margin-bottom: 15px; }
+    .tech-form-row label { display: block; margin-bottom: 8px; color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+    .tech-input { width: 100%; background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(56, 189, 248, 0.3); color: #fff; padding: 10px; border-radius: 4px; box-sizing: border-box; }
+    .tech-input:focus { border-color: #38bdf8; outline: none; box-shadow: 0 0 8px rgba(56, 189, 248, 0.3); }
+    .tech-textarea { min-height: 120px; resize: vertical; font-family: monospace; }
+    .tech-switch { position: relative; display: inline-block; width: 40px; height: 20px; }
+    .tech-switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #334155; transition: .4s; border-radius: 20px; }
+    .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+    input:checked + .slider { background-color: #38bdf8; }
+    input:checked + .slider:before { transform: translateX(20px); }
+  `;
+  document.head.appendChild(style);
+
   document.getElementById('addBtn').addEventListener('click', function(){
     var html = ''+
-      '<form id="cForm" class="layui-form" style="padding:10px 16px">'+
-      '  <div class="layui-form-item"><label class="layui-form-label">名称</label><div class="layui-input-block"><input name="name" class="layui-input" placeholder="如：新华网"></div></div>'+
-      '  <div class="layui-form-item"><label class="layui-form-label">key</label><div class="layui-input-block"><input name="key" class="layui-input" placeholder="如：xinhua 或 baidu" required></div></div>'+
-      '  <div class="layui-form-item"><label class="layui-form-label">启用</label><div class="layui-input-block"><input type="checkbox" name="enabled" lay-skin="switch" lay-text="ON|OFF"></div></div>'+
-      '  <div class="layui-form-item"><label class="layui-form-label">配置JSON</label><div class="layui-input-block"><textarea name="config_json" class="layui-textarea" placeholder="{\"list_url\":\"https://sc.news.cn/scyw.htm\"}"></textarea></div></div>'+
-      '  <div style="text-align:right"><button type="button" id="saveBtn" class="layui-btn layui-bg-blue">保存</button></div>'+
-      '</form>';
-    layer.open({title:'新增爬虫', area:['720px','560px'], content: html});
-    setTimeout(function(){ form.render(); var btn=document.getElementById('saveBtn'); btn.onclick=function(){
-      var f=document.getElementById('cForm'); var data = new URLSearchParams({name:f.name.value.trim(), key:f.key.value.trim(), enabled:f.enabled.checked?'1':'', config_json:f.config_json.value});
-      fetch('{{ url_for('admin.crawlers_add') }}', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:data.toString()})
-        .then(function(){ layer.closeAll(); location.reload(); });
-    }; }, 50);
+      '<div class="tech-layer-content">'+
+      '<form id="cForm">'+
+      '  <div class="tech-form-row"><label>爬虫名称</label><input name="name" class="tech-input" placeholder="如：新华网"></div>'+
+      '  <div class="tech-form-row"><label>Key (唯一标识)</label><input name="key" class="tech-input" placeholder="如：xinhua 或 baidu" required></div>'+
+      '  <div class="tech-form-row" style="display:flex; align-items:center; justify-content:space-between;"><label style="margin-bottom:0">启用状态</label>'+
+      '    <label class="tech-switch"><input type="checkbox" name="enabled"><span class="slider"></span></label>'+
+      '  </div>'+
+      '  <div class="tech-form-row"><label>配置JSON</label><textarea name="config_json" class="tech-input tech-textarea" placeholder=\'{"list_url":"https://..."}\'></textarea></div>'+
+      '  <div style="margin-top:20px; text-align:right;">'+
+      '    <button type="button" id="saveBtn" class="tech-btn" style="margin-right:10px;">保存</button>'+
+      '    <button type="button" class="tech-btn tech-btn-del" onclick="layer.closeAll()" style="border:1px solid #475569; color:#94a3b8; background:transparent;">取消</button>'+
+      '  </div>'+
+      '</form>'+
+      '</div>';
+      
+    layer.open({
+      type: 1,
+      title: false,
+      area:['720px','600px'], 
+      content: html,
+      shadeClose: true,
+      closeBtn: 0,
+      success: function(){
+        var btn=document.getElementById('saveBtn'); 
+        btn.onclick=function(){
+          var f=document.getElementById('cForm'); 
+          var data = new URLSearchParams({name:f.name.value.trim(), key:f.key.value.trim(), enabled:f.enabled.checked?'1':'', config_json:f.config_json.value});
+          fetch('{{ url_for('admin.crawlers_add') }}', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:data.toString()})
+            .then(function(){ layer.closeAll(); location.reload(); });
+        };
+      }
+    });
   });
 });
+
 function testCrawler(id){
-  layui.layer.load(2);
+  var idx = layui.layer.load(2, {shade: [0.5,'#000']});
   fetch('{{ url_for('admin.crawlers_test', id=0) }}'.replace('0', String(id)))
     .then(function(r){ return r.json(); })
-    .then(function(resp){ layui.layer.closeAll('loading'); var title = resp.status==='ok'?'检测成功':'检测失败'; var content = ''; if(resp.status==='ok'){ var items = resp.items||[]; content = '随机取样：\n\n' + items.map(function(it,i){ return '['+(i+1)+'] '+ (it.title||'') + '\n' + (it.original_url||''); }).join('\n\n'); } else { content = resp.message || '失败'; } layui.layer.open({title: title, area:['720px','420px'], content: '<pre style="white-space:pre-wrap">'+ content +'</pre>'}); })
-    .catch(function(){ layui.layer.closeAll('loading'); layui.layer.msg('检测失败'); });
+    .then(function(resp){ 
+      layui.layer.close(idx); 
+      var title = resp.status==='ok'?'检测成功':'检测失败'; 
+      var content = ''; 
+      if(resp.status==='ok'){ 
+        var items = resp.items||[]; 
+        content = '随机取样结果：\n\n' + items.map(function(it,i){ return '['+(i+1)+'] '+ (it.title||'') + '\n' + (it.original_url||''); }).join('\n\n'); 
+      } else { 
+        content = resp.message || '失败'; 
+      } 
+      
+      layui.layer.open({
+        title: false, 
+        area:['720px','500px'], 
+        shadeClose: true,
+        skin: 'layui-layer-molv',
+        content: '<div style="padding:20px; background:#0f172a; color:#a5b4fc; height:100%; box-sizing:border-box;"><h3 style="color:#fff; margin-bottom:15px; border-bottom:1px solid #334155; padding-bottom:10px;">'+title+'</h3><pre style="white-space:pre-wrap; word-break:break-all; font-family:monospace;">'+ content +'</pre></div>'
+      }); 
+    })
+    .catch(function(){ layui.layer.close(idx); layui.layer.msg('检测请求失败'); });
 }
 </script>
 {% endblock %}

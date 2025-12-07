@@ -9,3 +9,11 @@ app.db
 debug_*.html
 .env/*
 !.env/.gitkeep
+\.venv/
+env/
+build/
+dist/
+.vscode/
+.idea/
+node_modules/
+static/reports/*.pdf

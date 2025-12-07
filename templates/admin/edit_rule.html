@@ -1,39 +1,174 @@
 {% extends 'base_layout.html' %}
+
 {% block content %}
 <style>
-  .content-wrapper{max-width:620px;margin:0 auto}
-  .form-row{margin-bottom:12px}
-  .form-row label{display:block;margin-bottom:4px}
-  .form-row .layui-input{width:420px}
-  .headers-area{font-family: monospace; white-space: pre-wrap; word-break: normal; overflow-wrap: break-word; line-height: 1.6}
+  /* 全局容器：深色科技背景 */
+  .tech-container {
+    position: relative;
+    width: 100%;
+    min-height: 85vh;
+    background: radial-gradient(circle at center, #0b1120 0%, #0f172a 100%);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    color: #fff;
+  }
+
+  /* 背景网格装饰 */
+  .tech-grid {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+      linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  /* 动态流星背景 */
+  .meteor-bg {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .meteor {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 300px; height: 1px;
+    background: linear-gradient(90deg, rgba(56,189,248,0), rgba(56,189,248,1));
+    transform: rotate(-45deg);
+    animation: meteorFly 6s linear infinite;
+    opacity: 0;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+  }
+  .meteor:nth-child(1) { top: 20%; left: 80%; animation-delay: 0s; }
+  .meteor:nth-child(2) { top: 60%; left: 20%; animation-delay: 2s; }
+  
+  @keyframes meteorFly {
+    0% { opacity: 0; transform: translate(-500px, -500px) rotate(-45deg); }
+    10% { opacity: 1; }
+    20% { opacity: 0; transform: translate(500px, 500px) rotate(-45deg); }
+    100% { opacity: 0; transform: translate(500px, 500px) rotate(-45deg); }
+  }
+
+  /* 编辑卡片 */
+  .edit-card {
+    width: 100%;
+    max-width: 700px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    padding: 40px;
+    z-index: 10;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  .card-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 30px;
+    text-align: center;
+    background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* 表单样式 */
+  .tech-form-row { margin-bottom: 20px; }
+  .tech-form-row label { display: block; margin-bottom: 8px; color: #94a3b8; font-size: 13px; letter-spacing: 1px; }
+  .tech-input {
+    width: 100%;
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    color: #fff;
+    padding: 12px;
+    border-radius: 6px;
+    transition: all 0.3s;
+  }
+  .tech-input:focus {
+    border-color: #38bdf8;
+    background: rgba(30, 41, 59, 0.9);
+    outline: none;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+  }
+  .tech-textarea { min-height: 150px; resize: vertical; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; }
+
+  /* 按钮 */
+  .btn-group { margin-top: 30px; text-align: right; display: flex; justify-content: flex-end; gap: 15px; }
+  .tech-btn {
+    background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+    color: white;
+    border: none;
+    padding: 10px 30px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+    box-shadow: 0 5px 15px rgba(56, 189, 248, 0.3);
+  }
+  .tech-btn:hover {
+    box-shadow: 0 8px 25px rgba(56, 189, 248, 0.5);
+    transform: translateY(-2px);
+  }
+  .tech-btn-secondary {
+    background: transparent;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #94a3b8;
+    box-shadow: none;
+  }
+  .tech-btn-secondary:hover {
+    border-color: #fff;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 </style>
-<div class="content-wrapper">
-  <h2>编辑采集规则</h2>
-  <form method="post">
-    <div class="form-row">
-      <label>站点名称</label>
-      <input name="site_name" class="layui-input" value="{{ rule.site_name }}">
-    </div>
-    <div class="form-row">
-      <label>站点</label>
-      <input name="site" class="layui-input" value="{{ rule.site }}">
-    </div>
-    <div class="form-row">
-      <label>标题XPath</label>
-      <input name="title_xpath" class="layui-input" value="{{ rule.title_xpath }}">
-    </div>
-    <div class="form-row">
-      <label>详细内容XPath</label>
-      <input name="content_xpath" class="layui-input" value="{{ rule.content_xpath }}">
-    </div>
-    <div class="form-row">
-      <label>Request Headers（JSON）</label>
-      <textarea name="headers_json" class="layui-textarea headers-area" rows="12">{{ headers_text or rule.headers_json }}</textarea>
-    </div>
-    <div class="form-row">
-      <button type="submit" class="layui-btn layui-bg-blue">保存</button>
-      <a href="{{ url_for('admin.rules') }}" class="layui-btn layui-btn-primary">返回</a>
-    </div>
-  </form>
+
+<div class="tech-container">
+  <div class="tech-grid"></div>
+  <div class="meteor-bg">
+    <div class="meteor"></div>
+    <div class="meteor"></div>
+  </div>
+
+  <div class="edit-card">
+    <div class="card-title">编辑采集规则</div>
+    <form method="post">
+      <div class="tech-form-row">
+        <label>站点名称</label>
+        <input name="site_name" class="tech-input" value="{{ rule.site_name }}" placeholder="如：新华网">
+      </div>
+      <div class="tech-form-row">
+        <label>站点域名</label>
+        <input name="site" class="tech-input" value="{{ rule.site }}" placeholder="如：xinhuanet.com">
+      </div>
+      <div class="tech-form-row">
+        <label>标题XPath</label>
+        <input name="title_xpath" class="tech-input" value="{{ rule.title_xpath }}" placeholder="//h1/text()">
+      </div>
+      <div class="tech-form-row">
+        <label>详细内容XPath</label>
+        <input name="content_xpath" class="tech-input" value="{{ rule.content_xpath }}" placeholder="//div[@class='content']">
+      </div>
+      <div class="tech-form-row">
+        <label>Request Headers（JSON）</label>
+        <textarea name="headers_json" class="tech-input tech-textarea" placeholder='{"User-Agent": "..."}'>{{ headers_text or rule.headers_json }}</textarea>
+      </div>
+      <div class="btn-group">
+        <a href="{{ url_for('admin.rules') }}" class="tech-btn tech-btn-secondary">取消返回</a>
+        <button type="submit" class="tech-btn">保存修改</button>
+      </div>
+    </form>
+  </div>
 </div>
 {% endblock %}

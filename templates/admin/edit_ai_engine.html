@@ -1,37 +1,197 @@
 {% extends 'base_layout.html' %}
+
 {% block content %}
 <style>
-  .content-wrapper{max-width:720px;margin:0 auto}
-  .form-row{margin-bottom:12px}
-  .form-row label{display:block;margin-bottom:4px}
+  /* 全局容器：深色科技背景 */
+  .tech-container {
+    position: relative;
+    width: 100%;
+    min-height: 85vh;
+    background: radial-gradient(circle at center, #0b1120 0%, #0f172a 100%);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    color: #fff;
+  }
+
+  /* 背景网格装饰 */
+  .tech-grid {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+      linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  /* 神经网络/芯片背景特效 */
+  .neural-bg {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .neural-node {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: #38bdf8;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #38bdf8;
+    animation: nodePulse 4s infinite ease-in-out;
+  }
+  .neural-line {
+    position: absolute;
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.3), transparent);
+    height: 1px;
+    transform-origin: left center;
+    animation: lineFlow 4s infinite linear;
+  }
+  
+  @keyframes nodePulse { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.5); opacity: 1; } }
+  @keyframes lineFlow { 0% { opacity: 0; width: 0; } 50% { opacity: 1; width: 200px; } 100% { opacity: 0; width: 0; transform: translateX(200px); } }
+
+  /* 编辑卡片 */
+  .edit-card {
+    width: 100%;
+    max-width: 600px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    padding: 40px;
+    z-index: 10;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  .card-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 30px;
+    text-align: center;
+    background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* 表单样式 */
+  .tech-form-row { margin-bottom: 20px; }
+  .tech-form-row label { display: block; margin-bottom: 8px; color: #94a3b8; font-size: 13px; letter-spacing: 1px; }
+  .tech-input {
+    width: 100%;
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    color: #fff;
+    padding: 12px;
+    border-radius: 6px;
+    transition: all 0.3s;
+  }
+  .tech-input:focus {
+    border-color: #38bdf8;
+    background: rgba(30, 41, 59, 0.9);
+    outline: none;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+  }
+  .tech-textarea { min-height: 150px; resize: vertical; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; }
+
+  /* 按钮 */
+  .btn-group { margin-top: 30px; text-align: right; display: flex; justify-content: flex-end; gap: 15px; }
+  .tech-btn {
+    background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+    color: white;
+    border: none;
+    padding: 10px 30px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+    box-shadow: 0 5px 15px rgba(56, 189, 248, 0.3);
+  }
+  .tech-btn:hover {
+    box-shadow: 0 8px 25px rgba(56, 189, 248, 0.5);
+    transform: translateY(-2px);
+  }
+  .tech-btn-secondary {
+    background: transparent;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #94a3b8;
+    box-shadow: none;
+  }
+  .tech-btn-secondary:hover {
+    border-color: #fff;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 </style>
-<div class="content-wrapper">
-  <h2>编辑AI引擎</h2>
-  <form method="post">
-    <div class="form-row">
-      <label>服务商</label>
-      <input name="provider" class="layui-input" value="{{ eng.provider }}">
-    </div>
-    <div class="form-row">
-      <label>API地址</label>
-      <input name="api_base" class="layui-input" value="{{ eng.api_base }}">
-    </div>
-    <div class="form-row">
-      <label>API密钥</label>
-      <input name="api_key" class="layui-input" value="{{ eng.api_key }}" placeholder="{{ display_key }}">
-    </div>
-    <div class="form-row">
-      <label>模型名称</label>
-      <input name="model_name" class="layui-input" value="{{ eng.model_name }}">
-    </div>
-    <div class="form-row">
-      <label>人设</label>
-      <textarea name="persona" class="layui-textarea" placeholder="输入AI人设描述">{{ eng.persona }}</textarea>
-    </div>
-    <div class="form-row">
-      <button type="submit" class="layui-btn layui-bg-blue">保存</button>
-      <a href="{{ url_for('admin.ai_engines') }}" class="layui-btn layui-btn-primary">返回</a>
-    </div>
-  </form>
+
+<div class="tech-container">
+  <div class="tech-grid"></div>
+  <div class="neural-bg" id="neuralBg">
+    <!-- JS将动态生成节点 -->
+  </div>
+
+  <div class="edit-card">
+    <div class="card-title">编辑 AI 引擎</div>
+    <form method="post">
+      <div class="tech-form-row">
+        <label>服务商</label>
+        <input name="provider" class="tech-input" value="{{ eng.provider }}" placeholder="如：OpenAI">
+      </div>
+      <div class="tech-form-row">
+        <label>API 地址</label>
+        <input name="api_base" class="tech-input" value="{{ eng.api_base }}" placeholder="https://api.openai.com/v1">
+      </div>
+      <div class="tech-form-row">
+        <label>API 密钥</label>
+        <input name="api_key" class="tech-input" value="{{ eng.api_key }}" placeholder="sk-...">
+      </div>
+      <div class="tech-form-row">
+        <label>模型名称</label>
+        <input name="model_name" class="tech-input" value="{{ eng.model_name }}" placeholder="gpt-4">
+      </div>
+      <div class="tech-form-row">
+        <label>人设 (System Prompt)</label>
+        <textarea name="persona" class="tech-input tech-textarea" placeholder="输入AI人设描述...">{{ eng.persona }}</textarea>
+      </div>
+      <div class="btn-group">
+        <a href="{{ url_for('admin.ai_engines') }}" class="tech-btn tech-btn-secondary">取消返回</a>
+        <button type="submit" class="tech-btn">保存修改</button>
+      </div>
+    </form>
+  </div>
 </div>
+
+<script>
+// 动态生成神经网络背景
+(function(){
+  var bg = document.getElementById('neuralBg');
+  for(var i=0; i<10; i++){
+    var node = document.createElement('div');
+    node.className = 'neural-node';
+    node.style.left = Math.random() * 100 + '%';
+    node.style.top = Math.random() * 100 + '%';
+    node.style.animationDelay = (Math.random() * 4) + 's';
+    bg.appendChild(node);
+    
+    if(i % 2 === 0){
+      var line = document.createElement('div');
+      line.className = 'neural-line';
+      line.style.left = node.style.left;
+      line.style.top = node.style.top;
+      line.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+      line.style.animationDelay = (Math.random() * 4) + 's';
+      bg.appendChild(line);
+    }
+  }
+})();
+</script>
 {% endblock %}

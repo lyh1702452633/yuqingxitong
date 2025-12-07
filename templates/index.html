@@ -2,72 +2,332 @@
 
 {% block content %}
 <style>
-  .hero { max-width: 1024px; margin: 0 auto; padding-bottom: 24px; border-bottom: 1px solid #2B384B; display: flex; justify-content: space-between; align-items: end; }
-  .hero-title { font-size: 28px; color: #fff; font-weight: 300; }
-  .hero-sub { font-size: 14px; color: #546274; }
-  .section { max-width: 1024px; margin: 24px auto 0; }
-  .section-title { font-size: 18px; color: #fff; margin-bottom: 12px; }
-  .desc { color: #7C8B9F; line-height: 1.8; }
-  .feature-card { background: linear-gradient(135deg, rgba(28,38,54,1) 0%, rgba(28,38,54,0.6) 100%); border: 1px solid #2B384B; border-radius: 4px; padding: 20px; height: 140px; position: relative; }
-  .feature-title { color: #fff; font-size: 16px; margin-bottom: 8px; }
-  .feature-desc { color: #7C8B9F; font-size: 12px; }
-  .adv-card { background-color: #1C2636; border: 1px solid #2B384B; border-radius: 4px; padding: 16px; height: 120px; }
-  .adv-title { color: #fff; font-size: 15px; margin-bottom: 6px; }
-  .adv-desc { color: #7C8B9F; font-size: 12px; }
+  /* 全局容器：深色科技背景 */
+  .tech-container {
+    position: relative;
+    width: 100%;
+    min-height: 85vh;
+    background: radial-gradient(circle at center, #1a2a4a 0%, #0f172a 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 60px;
+    color: #fff;
+    perspective: 1000px;
+  }
+
+  /* 背景网格装饰 */
+  .tech-grid {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+      linear-gradient(rgba(0, 155, 255, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 155, 255, 0.1) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  /* 标题区域 */
+  .tech-header {
+    z-index: 10;
+    text-align: center;
+    margin-bottom: 60px;
+    animation: fadeInDown 1s ease-out;
+  }
+  
+  .tech-title {
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    background: linear-gradient(90deg, #00d2ff 0%, #3a7bd5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+    margin-bottom: 10px;
+  }
+  
+  .tech-subtitle {
+    font-size: 16px;
+    color: #94a3b8;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* 卡片容器 */
+  .card-deck {
+    position: relative;
+    width: 300px;
+    height: 400px;
+    z-index: 10;
+    transform-style: preserve-3d;
+    cursor: pointer;
+    transition: transform 0.5s;
+  }
+  
+  /* 卡片基础样式 */
+  .tech-card {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    transform-origin: center bottom;
+    overflow: hidden;
+  }
+  
+  /* 初始堆叠状态 */
+  .tech-card:nth-child(1) { transform: translateY(0) scale(1); z-index: 8; }
+  .tech-card:nth-child(2) { transform: translateY(5px) scale(0.98); z-index: 7; opacity: 0.9; }
+  .tech-card:nth-child(3) { transform: translateY(10px) scale(0.96); z-index: 6; opacity: 0.8; }
+  .tech-card:nth-child(4) { transform: translateY(15px) scale(0.94); z-index: 5; opacity: 0.7; }
+  .tech-card:nth-child(5) { transform: translateY(20px) scale(0.92); z-index: 4; opacity: 0.6; }
+  .tech-card:nth-child(6) { transform: translateY(25px) scale(0.90); z-index: 3; opacity: 0.5; }
+  .tech-card:nth-child(7) { transform: translateY(30px) scale(0.88); z-index: 2; opacity: 0.4; }
+  .tech-card:nth-child(8) { transform: translateY(35px) scale(0.86); z-index: 1; opacity: 0.3; }
+
+  /* 控制按钮 */
+  .slider-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 50px;
+    height: 50px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+    color: #fff;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 20;
+    transition: all 0.3s;
+    opacity: 0; /* 默认隐藏，悬停容器显示 */
+  }
+  .tech-container:hover .slider-btn { opacity: 1; }
+  .slider-btn:hover { background: rgba(255,255,255,0.2); box-shadow: 0 0 15px rgba(0,210,255,0.5); }
+  .slider-prev { left: 40px; }
+  .slider-next { right: 40px; }
+
+  /* 卡片内容样式 */
+  .card-icon {
+    font-size: 48px;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  .card-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #e2e8f0;
+  }
+  
+  .card-desc {
+    font-size: 14px;
+    color: #94a3b8;
+    line-height: 1.6;
+  }
+  
+  .card-glow {
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    background: radial-gradient(circle, rgba(56,189,248,0.2) 0%, transparent 70%);
+    top: -50px;
+    left: -50px;
+    pointer-events: none;
+  }
+
+  /* 提示文字 */
+  .hint {
+    margin-top: 60px;
+    color: #475569;
+    font-size: 14px;
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
 </style>
 
-<div class="hero">
-  <div>
-    <div class="hero-title">政企智能舆情分析系统</div>
-    <div class="hero-sub">基于 Flask + Layui 的深色科技风舆情平台，覆盖采集、分析、预警、报告全流程</div>
+<div class="tech-container" id="techContainer">
+  <div class="tech-grid"></div>
+  
+  <div class="tech-header">
+    <div class="tech-title">政企智能舆情分析报告生成智能体应用系统</div>
+    <div class="tech-subtitle">INTELLIGENT OPINION ANALYSIS & REPORTING SYSTEM</div>
   </div>
-  <div style="text-align: right;">
-    <span class="layui-badge-dot layui-bg-blue"></span>
-    <span style="font-size: 12px; margin-left: 5px;">系统运行正常</span>
+  
+  <div class="slider-btn slider-prev" onclick="slide(-1)">&#9664;</div>
+  <div class="slider-btn slider-next" onclick="slide(1)">&#9654;</div>
+  
+  <div class="card-deck" id="cardDeck">
+    <!-- 8张功能卡片 -->
+    <div class="tech-card">
+      <div class="card-glow"></div>
+      <i class="layui-icon layui-icon-website card-icon"></i>
+      <div class="card-title">多源采集</div>
+      <div class="card-desc">全网数据实时抓取，覆盖新闻、社交媒体、论坛等多种渠道，确保信息无死角。</div>
+    </div>
+    <div class="tech-card">
+      <div class="card-glow"></div>
+      <i class="layui-icon layui-icon-chart-screen card-icon"></i>
+      <div class="card-title">智能情感分析</div>
+      <div class="card-desc">基于NLP技术自动识别文本情感倾向，精准判断正负面舆情，辅助决策。</div>
+    </div>
+    <div class="tech-card">
+      <div class="card-glow"></div>
+      <i class="layui-icon layui-icon-notice card-icon"></i>
+      <div class="card-title">实时预警</div>
+      <div class="card-desc">自定义预警规则，通过短信、邮件等多渠道实时推送关键舆情信息。</div>
+    </div>
+    <div class="tech-card">
+      <div class="card-glow"></div>
+      <i class="layui-icon layui-icon-list card-icon"></i>
+      <div class="card-title">自动报表</div>
+      <div class="card-desc">一键生成日报、周报及专项分析报告，支持PDF导出，大幅提升工作效率。</div>
+    </div>
+    <div class="tech-card">
+      <div class="card-glow"></div>
+      <i class="layui-icon layui-icon-template-1 card-icon"></i>
+      <div class="card-title">可视化大屏</div>
+      <div class="card-desc">酷炫数据大屏，实时展示舆情态势、热点分布与传播路径，一目了然。</div>
+    </div>
+    <div class="tech-card">
+      <div class="card-glow"></div>
+      <i class="layui-icon layui-icon-dialogue card-icon"></i>
+      <div class="card-title">AI 智能助手</div>
+      <div class="card-desc">集成大模型对话能力，提供智能问答、数据解读与深度分析服务。</div>
+    </div>
+    <div class="tech-card">
+      <div class="card-glow"></div>
+      <i class="layui-icon layui-icon-engine card-icon"></i>
+      <div class="card-title">深度清洗</div>
+      <div class="card-desc">内置强大清洗规则库，自动过滤广告与无效信息，提取高价值内容。</div>
+    </div>
+    <div class="tech-card">
+      <div class="card-glow"></div>
+      <i class="layui-icon layui-icon-app card-icon"></i>
+      <div class="card-title">全平台覆盖</div>
+      <div class="card-desc">支持PC端与移动端访问，随时随地掌握舆情动态，响应突发事件。</div>
+    </div>
   </div>
+  
+  <div class="hint">鼠标悬停或点击卡片展开详情 · 点击左右箭头切换视图 · 点击背景解锁</div>
 </div>
 
-<div class="section">
-  <div class="section-title">系统简介</div>
-  <div class="desc">
-    面向政企场景的舆情监测与分析平台，提供多源数据采集、智能聚类与情感识别、事件级监控与预警、自动化日报周报生成与导出能力，支持可视化大屏与角色权限管理，助力快速构建覆盖全生命周期的舆情治理闭环。
-  </div>
-</div>
+<script>
+  var currentOffset = 0; // 偏移量，单位为步长
+  var cardDeck = document.getElementById('cardDeck');
+  var cards = document.querySelectorAll('.tech-card');
+  var container = document.getElementById('techContainer');
+  
+  var isHovering = false;
+  var isLocked = false;
 
-<div class="section">
-  <div class="section-title">核心功能</div>
-  <div class="layui-row layui-col-space20">
-    <div class="layui-col-md3"><div class="feature-card"><div class="feature-title">多源采集</div><div class="feature-desc">支持关键词分页抓取，结构化提取标题、摘要、来源、封面与原始链接。</div></div></div>
-    <div class="layui-col-md3"><div class="feature-card"><div class="feature-title">主题聚类</div><div class="feature-desc">按话题与事件聚类，自动归档相关内容，减少重复与噪声。</div></div></div>
-    <div class="layui-col-md3"><div class="feature-card"><div class="feature-title">情感分析</div><div class="feature-desc">识别正向、负向与中性倾向，支持强度分级与趋势统计。</div></div></div>
-    <div class="layui-col-md3"><div class="feature-card"><div class="feature-title">事件监测</div><div class="feature-desc">对突发事件进行时序监控，支持关键词、来源与地域维度过滤。</div></div></div>
-  </div>
-  <div class="layui-row layui-col-space20" style="margin-top: 10px;">
-    <div class="layui-col-md3"><div class="feature-card"><div class="feature-title">预警通知</div><div class="feature-desc">按阈值触发预警，支持按用户与角色推送消息与待办。</div></div></div>
-    <div class="layui-col-md3"><div class="feature-card"><div class="feature-title">报告生成</div><div class="feature-desc">自动生成日报、周报与专题报告，支持导出与分享。</div></div></div>
-    <div class="layui-col-md3"><div class="feature-card"><div class="feature-title">可视化大屏</div><div class="feature-desc">提供趋势、来源占比与话题热度等图表组件，支持定制布局。</div></div></div>
-    <div class="layui-col-md3"><div class="feature-card"><div class="feature-title">任务管理</div><div class="feature-desc">支持采集任务的创建、暂停与重试，提供任务运行日志。</div></div></div>
-  </div>
-</div>
+  // 定义展开时的基准位置（相对于中心）
+  var baseTransforms = [
+    { x: -350, y: 0, r: -15 },
+    { x: -250, y: -20, r: -10 },
+    { x: -150, y: -30, r: -5 },
+    { x: -50, y: -40, r: 0 },
+    { x: 50, y: -40, r: 0 },
+    { x: 150, y: -30, r: 5 },
+    { x: 250, y: -20, r: 10 },
+    { x: 350, y: 0, r: 15 }
+  ];
+  
+  // 堆叠状态位置
+  var stackTransforms = [
+    { y: 0, s: 1, z: 8 },
+    { y: 5, s: 0.98, z: 7 },
+    { y: 10, s: 0.96, z: 6 },
+    { y: 15, s: 0.94, z: 5 },
+    { y: 20, s: 0.92, z: 4 },
+    { y: 25, s: 0.90, z: 3 },
+    { y: 30, s: 0.88, z: 2 },
+    { y: 35, s: 0.86, z: 1 }
+  ];
 
-<div class="section">
-  <div class="section-title">产品优势</div>
-  <div class="layui-row layui-col-space20">
-    <div class="layui-col-md4"><div class="adv-card"><div class="adv-title">快速部署</div><div class="adv-desc">Flask + SQLite 与前端 Layui，轻量易部署，适合内网与最小可用。</div></div></div>
-    <div class="layui-col-md4"><div class="adv-card"><div class="adv-title">采集稳健</div><div class="adv-desc">结构化选择器与分页参数适配，稳定输出满足规模的数据集。</div></div></div>
-    <div class="layui-col-md4"><div class="adv-card"><div class="adv-title">安全合规</div><div class="adv-desc">角色与权限隔离，重要操作审计，可按策略限制敏感来源。</div></div></div>
-  </div>
-  <div class="layui-row layui-col-space20" style="margin-top: 10px;">
-    <div class="layui-col-md4"><div class="adv-card"><div class="adv-title">可扩展性</div><div class="adv-desc">模块化设计，采集、分析与展示均可按业务快速扩展。</div></div></div>
-    <div class="layui-col-md4"><div class="adv-card"><div class="adv-title">深色美学</div><div class="adv-desc">统一深色科技风，组件样式适配，支持大屏与多终端展示。</div></div></div>
-    <div class="layui-col-md4"><div class="adv-card"><div class="adv-title">低成本</div><div class="adv-desc">依赖少、资源省，适合政企试点与快速落地。</div></div></div>
-  </div>
-</div>
+  function updateCards(){
+    // 只要悬停或锁定，就保持展开
+    if(isHovering || isLocked){
+      cards.forEach((card, idx) => {
+        var t = baseTransforms[idx];
+        var finalX = t.x + (currentOffset * 100); 
+        card.style.transform = `translate(${finalX}%, ${t.y}px) rotate(${t.r}deg)`;
+        card.style.opacity = 1;
+        card.style.zIndex = 10;
+      });
+    } else {
+      cards.forEach((card, idx) => {
+        var s = stackTransforms[idx];
+        card.style.transform = `translateY(${s.y}px) scale(${s.s})`;
+        card.style.zIndex = s.z;
+        card.style.opacity = idx === 0 ? 1 : (1 - idx*0.1); 
+      });
+    }
+  }
 
-<div class="section">
-  <div class="section-title">应用场景</div>
-  <div class="desc">
-    政务舆情监测与预警、行业热点追踪、品牌口碑分析、突发事件研判与报告、宣传内容效果评估等。
-  </div>
-</div>
+  // 容器 Hover 逻辑
+  container.addEventListener('mouseenter', function(){
+    isHovering = true;
+    updateCards();
+  });
+  container.addEventListener('mouseleave', function(){
+    isHovering = false;
+    // 如果已锁定，移出也不收起；未锁定则收起并复位
+    if(!isLocked){
+      currentOffset = 0;
+    }
+    updateCards();
+  });
+
+  // 点击锁定逻辑
+  // 1. 点击卡片堆 -> 锁定
+  cardDeck.addEventListener('click', function(e){
+    isLocked = true;
+    updateCards();
+    e.stopPropagation(); // 阻止冒泡到 container
+  });
+
+  // 2. 点击背景 -> 解锁
+  container.addEventListener('click', function(){
+    isLocked = false;
+    updateCards();
+  });
+
+  // 滑动控制
+  window.slide = function(dir){
+    var newOffset = currentOffset + dir;
+    if(newOffset > 3) newOffset = 3;
+    if(newOffset < -3) newOffset = -3;
+    currentOffset = newOffset;
+    
+    // 点击按钮时也视为一种锁定操作，防止鼠标滑走后意外收起
+    isLocked = true;
+    
+    updateCards();
+    event.stopPropagation(); // 阻止冒泡到 container 的解锁
+  };
+</script>
 {% endblock %}

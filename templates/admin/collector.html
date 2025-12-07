@@ -1,28 +1,244 @@
 {% extends 'base_layout.html' %}
+
 {% block content %}
 <style>
-  .content-wrapper{max-width:980px;margin:0 auto}
-  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:15px}
-  .card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  .item-card{background:#ffffff;border:1px solid #e5e7eb;border-radius:4px;overflow:hidden}
-  .item-cover{width:100%;height:140px;object-fit:cover;background:#ffffff}
-  .item-body{padding:12px}
-  .item-title{font-size:14px;color:#333;line-height:1.4;margin-bottom:8px}
-  .item-meta{font-size:12px;color:#666;margin-bottom:10px}
-  .item-actions{display:flex;justify-content:space-between;align-items:center}
-  .status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
-  .status-ok{background:#16b777}
-  .status-pending{background:#FF5722}
-  .footer-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
-  .select-with-caret{position:relative}
-  .select-with-caret::after{content:'▾';position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#7C8B9F;pointer-events:none}
-  .select-with-caret select{padding-right:22px}
+  /* 全局容器：深色科技背景 */
+  .tech-container {
+    position: relative;
+    width: 100%;
+    min-height: 85vh;
+    background: radial-gradient(circle at center, #1a2a4a 0%, #0f172a 100%);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px;
+    color: #fff;
+  }
+
+  /* 背景网格装饰 */
+  .tech-grid {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+      linear-gradient(rgba(0, 155, 255, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 155, 255, 0.1) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  /* 北极极光背景 */
+  .aurora-bg {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.6;
+  }
+  .aurora-light {
+    position: absolute;
+    top: -50%; left: -50%; width: 200%; height: 200%;
+    background: linear-gradient(120deg, rgba(0,255,128,0) 0%, rgba(0,255,128,0.1) 40%, rgba(0,128,255,0.2) 60%, rgba(0,128,255,0) 100%);
+    transform: rotate(-20deg);
+    animation: auroraMove 15s linear infinite alternate;
+    filter: blur(60px);
+  }
+  .aurora-light:nth-child(2) {
+    top: -30%; left: -30%;
+    background: linear-gradient(60deg, rgba(128,0,255,0) 0%, rgba(128,0,255,0.15) 50%, rgba(0,255,255,0) 100%);
+    animation: auroraMove 20s linear infinite alternate-reverse;
+    filter: blur(80px);
+  }
+  
+  /* 标题区域 */
+  .tech-header {
+    z-index: 10;
+    text-align: center;
+    margin-bottom: 30px;
+    animation: fadeInDown 1s ease-out;
+  }
+  
+  .tech-title {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, #00d2ff 0%, #3a7bd5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+    margin-bottom: 8px;
+  }
+  
+  .tech-subtitle {
+    font-size: 14px;
+    color: #94a3b8;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* 工具栏面板 */
+  .tech-toolbar {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 1000px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
+    padding: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  /* 输入框与下拉框 */
+  .layui-input, .layui-select {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    color: #e2e8f0;
+    border-radius: 4px;
+    height: 38px;
+  }
+  .layui-input:focus, .layui-select:focus {
+    border-color: #00d2ff;
+    box-shadow: 0 0 8px rgba(0, 210, 255, 0.2);
+  }
+  .layui-input::-webkit-input-placeholder { color: #64748b; }
+  
+  /* 按钮样式 */
+  .tech-btn {
+    background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(0, 210, 255, 0.3);
+    transition: all 0.3s;
+    border-radius: 4px;
+    padding: 0 20px;
+    height: 38px;
+    line-height: 38px;
+  }
+  .tech-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 210, 255, 0.5);
+    opacity: 0.9;
+  }
+  
+  /* 进度条 */
+  .layui-progress { background-color: rgba(255,255,255,0.1); border-radius: 10px; height: 10px; }
+  .layui-progress-bar { background: linear-gradient(90deg, #00d2ff, #3a7bd5); border-radius: 10px; height: 10px; }
+  .layui-progress-text { color: #fff; line-height: 10px; font-size: 10px; }
+
+  /* 结果卡片网格 */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 1000px;
+    z-index: 10;
+    margin-top: 20px;
+  }
+  
+  .item-card {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.3s;
+    backdrop-filter: blur(5px);
+  }
+  .item-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 210, 255, 0.2);
+    border-color: rgba(56, 189, 248, 0.5);
+  }
+  
+  .item-cover {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: block;
+  }
+  .item-cover-placeholder {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #38bdf8;
+    font-weight: 700;
+    letter-spacing: 2px;
+    font-size: 24px;
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+  }
+  
+  .item-body { padding: 15px; }
+  .item-title {
+    font-size: 15px;
+    color: #e2e8f0;
+    line-height: 1.5;
+    margin-bottom: 10px;
+    font-weight: 500;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .item-meta { font-size: 12px; color: #94a3b8; margin-bottom: 12px; }
+  
+  .item-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; box-shadow: 0 0 5px currentColor; }
+  .status-ok { background: #10b981; color: #10b981; }
+  .status-pending { background: #f59e0b; color: #f59e0b; }
+  
+  .action-btn-small {
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: #38bdf8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+  .action-btn-small:hover { background: rgba(56, 189, 248, 0.2); color: #fff; }
+
+  /* 底部保存栏 */
+  .footer-panel {
+    width: 100%; max-width: 1000px; z-index: 10; text-align: right; margin-top: 20px;
+  }
+
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes auroraMove { 0% { transform: translate(0, 0) rotate(-20deg); } 100% { transform: translate(20px, 20px) rotate(-15deg); } }
 </style>
 
-<div class="content-wrapper">
-  <div class="toolbar">
-    <input id="keywordInput" class="layui-input" placeholder="请输入采集关键词或需求" style="flex:1">
-    <div class="select-with-caret" style="width:140px">
+<div class="tech-container">
+  <div class="tech-grid"></div>
+  
+  <!-- 极光背景 -->
+  <div class="aurora-bg">
+    <div class="aurora-light"></div>
+    <div class="aurora-light"></div>
+  </div>
+  
+  <div class="tech-header">
+    <div class="tech-title">数据采集管理</div>
+    <div class="tech-subtitle">DATA COLLECTION & PROCESSING CENTER</div>
+  </div>
+  
+  <div class="tech-toolbar">
+    <input id="keywordInput" class="layui-input" placeholder="请输入采集关键词或需求" style="flex:1; min-width:200px;">
+    <div style="width:140px;">
       <select id="sourceSelect" class="layui-select" style="width:100%">
         {% if sources %}
           {% for s in sources %}
@@ -34,18 +250,25 @@
         {% endif %}
       </select>
     </div>
-    <input id="countInput" type="number" min="1" class="layui-input" placeholder="采集条数(默认20)" style="width:120px">
-    <button id="collectBtn" class="layui-btn layui-bg-blue">采集</button>
+    <input id="countInput" type="number" min="1" class="layui-input" placeholder="条数(20)" style="width:100px;">
+    <button id="collectBtn" class="tech-btn">
+      <i class="layui-icon layui-icon-engine"></i> 开始采集
+    </button>
   </div>
-  <div class="layui-progress" lay-showPercent="true" lay-filter="collectProgressFilter" style="margin-bottom:15px" id="collectProgress">
-    <div class="layui-progress-bar" lay-percent="0%"></div>
+  
+  <div style="width:100%; max-width:1000px; z-index:10;">
+    <div class="layui-progress" lay-showPercent="true" lay-filter="collectProgressFilter" id="collectProgress">
+      <div class="layui-progress-bar" lay-percent="0%"></div>
+    </div>
+    <div id="collectStatus" style="margin-top:8px; font-size:12px; color:#94a3b8; text-align:right;">就绪</div>
   </div>
-  <div id="collectStatus" style="margin:-8px 0 12px 0; font-size:12px; color:#7C8B9F"></div>
 
   <div id="results" class="card-grid"></div>
 
-  <div class="footer-actions">
-    <button id="saveSelectedBtn" class="layui-btn">保存选中</button>
+  <div class="footer-panel">
+    <button id="saveSelectedBtn" class="tech-btn" style="width:auto;">
+      <i class="layui-icon layui-icon-release"></i> 保存选中项
+    </button>
   </div>
 </div>
 {% endblock %}
@@ -66,67 +289,7 @@ layui.use(['element','layer'], function(){
     var root = document.getElementById('results');
     root.innerHTML = '';
     items.forEach(function(it, idx){
-      var card = document.createElement('div');
-      card.className = 'item-card';
-      var a = document.createElement('a');
-      a.href = it.original_url || '#';
-      a.target = '_blank';
-      var img = document.createElement('img');
-      img.className = 'item-cover';
-      img.src = it.cover || 'https://dummyimage.com/242x162/18202D/ffffff&text=NEWS';
-      a.appendChild(img);
-      var body = document.createElement('div');
-      body.className = 'item-body';
-      var title = document.createElement('div');
-      title.className = 'item-title';
-      title.textContent = it.title;
-      var meta = document.createElement('div');
-      meta.className = 'item-meta';
-      meta.textContent = it.source || '未知来源';
-      var actions = document.createElement('div');
-      actions.className = 'item-actions';
-      var left = document.createElement('div');
-      var dot = document.createElement('span');
-      dot.className = 'status-dot ' + (it.deep_collected ? 'status-ok' : 'status-pending');
-      left.appendChild(dot);
-      var status = document.createElement('span');
-      status.textContent = it.deep_collected ? '已深度采集' : '未深度采集';
-      left.appendChild(status);
-      var right = document.createElement('div');
-      var checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.style.marginRight = '8px';
-      checkbox.checked = false;
-      checkbox.addEventListener('change', function(){ it.__selected = checkbox.checked; });
-      var btn = document.createElement('button');
-      btn.className = 'layui-btn layui-btn-primary';
-      btn.textContent = '深度采集';
-      btn.addEventListener('click', function(){
-        fetch('/admin/collector/deep', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({item: it})})
-          .then(function(r){ if(!r.ok){ throw new Error('深度采集接口错误 '+ r.status); } return r.json(); })
-          .then(function(resp){
-            var updated = resp.item || {};
-            it.deep_collected = !!updated.deep_collected;
-            dot.className = 'status-dot ' + (it.deep_collected ? 'status-ok' : 'status-pending');
-            status.textContent = it.deep_collected ? '已深度采集' : '未深度采集';
-            it.deep_content = updated.deep_content || '';
-            var kw = document.getElementById('keywordInput').value.trim();
-            return fetch('/admin/collector/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({keyword: kw, items: [it]})});
-          })
-          .then(function(r){ if(!r.ok){ throw new Error('保存接口错误 '+ r.status); } return r.json(); })
-          .then(function(resp){ layui.layer.msg('深度采集并已保存 '+ (resp.saved_ids||[]).length +' 条'); })
-          .catch(function(err){ layui.layer.msg(err.message || '深度采集失败'); });
-      });
-      right.appendChild(checkbox);
-      right.appendChild(btn);
-      actions.appendChild(left);
-      actions.appendChild(right);
-      body.appendChild(title);
-      body.appendChild(meta);
-      body.appendChild(actions);
-      card.appendChild(a);
-      card.appendChild(body);
-      root.appendChild(card);
+      appendItem(it); // 复用 appendItem 逻辑
     });
     window.__collector_items = items;
   }
@@ -134,29 +297,97 @@ layui.use(['element','layer'], function(){
   function appendItem(it){
     var root = document.getElementById('results');
     if(!window.__collector_items){ window.__collector_items = []; }
-    window.__collector_items.push(it);
+    // 避免重复添加
+    if(window.__collector_items.indexOf(it) === -1) window.__collector_items.push(it);
+    
     var card = document.createElement('div');
     card.className = 'item-card';
-    var a = document.createElement('a'); a.href = it.original_url || '#'; a.target = '_blank';
-    var img = document.createElement('img'); img.className='item-cover'; img.src= it.cover || 'https://dummyimage.com/242x162/18202D/ffffff&text=NEWS'; a.appendChild(img);
-    var body = document.createElement('div'); body.className='item-body';
-    var title = document.createElement('div'); title.className='item-title'; title.textContent = it.title;
-    var meta = document.createElement('div'); meta.className='item-meta'; meta.textContent = it.source || '未知来源';
-    var actions = document.createElement('div'); actions.className='item-actions';
-    var left = document.createElement('div'); var dot=document.createElement('span'); dot.className='status-dot '+(it.deep_collected?'status-ok':'status-pending'); left.appendChild(dot);
-    var status=document.createElement('span'); status.textContent= it.deep_collected?'已深度采集':'未深度采集'; left.appendChild(status);
-    var right=document.createElement('div'); var checkbox=document.createElement('input'); checkbox.type='checkbox'; checkbox.style.marginRight='8px'; checkbox.addEventListener('change', function(){ it.__selected = checkbox.checked; });
-    var btn=document.createElement('button'); btn.className='layui-btn layui-btn-primary'; btn.textContent='深度采集'; btn.addEventListener('click', function(){
+    
+    var a = document.createElement('a'); 
+    a.href = it.original_url || '#'; 
+    a.target = '_blank';
+    
+    var img;
+    if(it.cover){
+      img = document.createElement('img');
+      img.className='item-cover';
+      img.src= it.cover;
+    } else {
+      img = document.createElement('div');
+      img.className='item-cover item-cover-placeholder';
+      img.textContent = 'NEWS';
+    }
+    a.appendChild(img);
+    
+    var body = document.createElement('div'); 
+    body.className='item-body';
+    
+    var title = document.createElement('div'); 
+    title.className='item-title'; 
+    title.textContent = it.title;
+    
+    var meta = document.createElement('div'); 
+    meta.className='item-meta'; 
+    meta.textContent = (it.source || '未知来源') + ' · ' + (it.date || '刚刚');
+    
+    var actions = document.createElement('div'); 
+    actions.className='item-actions';
+    
+    var left = document.createElement('div'); 
+    left.style.display='flex'; left.style.alignItems='center';
+    var dot=document.createElement('span'); 
+    dot.className='status-dot '+(it.deep_collected?'status-ok':'status-pending'); 
+    left.appendChild(dot);
+    var status=document.createElement('span'); 
+    status.style.fontSize='12px'; status.style.color = it.deep_collected?'#10b981':'#f59e0b';
+    status.textContent= it.deep_collected?'已采集':'待采集'; 
+    left.appendChild(status);
+    
+    var right=document.createElement('div'); 
+    right.style.display='flex'; right.style.alignItems='center'; gap='10px';
+    
+    var checkbox=document.createElement('input'); 
+    checkbox.type='checkbox'; 
+    checkbox.style.marginRight='10px'; 
+    checkbox.style.accentColor='#00d2ff';
+    checkbox.addEventListener('change', function(){ it.__selected = checkbox.checked; });
+    
+    var btn=document.createElement('button'); 
+    btn.className='action-btn-small'; 
+    btn.textContent='深度采集'; 
+    btn.addEventListener('click', function(){
+      var loadIdx = layer.load(2);
       fetch('/admin/collector/deep', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({item: it})})
-        .then(function(r){ if(!r.ok){ throw new Error('深度采集接口错误 '+ r.status); } return r.json(); })
-        .then(function(resp){ var updated = resp.item || {}; it.deep_collected = !!updated.deep_collected; dot.className = 'status-dot ' + (it.deep_collected ? 'status-ok' : 'status-pending'); status.textContent = it.deep_collected ? '已深度采集' : '未深度采集'; it.deep_content = updated.deep_content || ''; var kw=document.getElementById('keywordInput').value.trim(); return fetch('/admin/collector/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({keyword: kw, items: [it]})}); })
-        .then(function(r){ if(!r.ok){ throw new Error('保存接口错误 '+ r.status); } return r.json(); })
-        .then(function(resp){ layui.layer.msg('深度采集并已保存 '+ (resp.saved_ids||[]).length +' 条'); })
-        .catch(function(err){ layui.layer.msg(err.message || '深度采集失败'); });
+        .then(function(r){ if(!r.ok){ throw new Error('接口错误 '+ r.status); } return r.json(); })
+        .then(function(resp){ 
+          layer.close(loadIdx);
+          var updated = resp.item || {}; 
+          it.deep_collected = !!updated.deep_collected; 
+          dot.className = 'status-dot ' + (it.deep_collected ? 'status-ok' : 'status-pending'); 
+          status.textContent = it.deep_collected ? '已采集' : '待采集'; 
+          status.style.color = it.deep_collected?'#10b981':'#f59e0b';
+          it.deep_content = updated.deep_content || ''; 
+          var kw=document.getElementById('keywordInput').value.trim(); 
+          return fetch('/admin/collector/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({keyword: kw, items: [it]})}); 
+        })
+        .then(function(r){ return r.json(); })
+        .then(function(resp){ layer.msg('已保存'); })
+        .catch(function(err){ layer.close(loadIdx); layer.msg('失败: ' + err.message); });
     });
-    right.appendChild(checkbox); right.appendChild(btn); actions.appendChild(left); actions.appendChild(right);
-    body.appendChild(title); body.appendChild(meta); body.appendChild(actions);
-    card.appendChild(a); card.appendChild(body); root.appendChild(card);
+    
+    right.appendChild(checkbox); 
+    right.appendChild(btn); 
+    
+    actions.appendChild(left); 
+    actions.appendChild(right);
+    
+    body.appendChild(title); 
+    body.appendChild(meta); 
+    body.appendChild(actions);
+    
+    card.appendChild(a); 
+    card.appendChild(body); 
+    root.appendChild(card);
   }
 
   document.getElementById('collectBtn').addEventListener('click', function(){
@@ -165,24 +396,62 @@ layui.use(['element','layer'], function(){
     var cnt = parseInt(cntRaw || '20', 10);
     var src = document.getElementById('sourceSelect').value;
     setProgress(0);
-    document.getElementById('results').innerHTML=''; window.__collector_items=[]; var statusNode=document.getElementById('collectStatus'); statusNode.textContent='正在采集...';
+    document.getElementById('results').innerHTML=''; 
+    window.__collector_items=[]; 
+    var statusNode=document.getElementById('collectStatus'); 
+    statusNode.textContent='正在连接采集引擎...';
+    
     var qs = new URLSearchParams({keyword: kw, max_count: String(cnt), source: src, pace_ms: '500'});
-    var es = new EventSource('/admin/collector/stream?'+qs.toString());
+    var attempts = 0;
     var received = 0;
-    es.addEventListener('item', function(e){ try{ var it = JSON.parse(e.data); appendItem(it); received++; var pctCalc = Math.round(received/Math.max(cnt,1)*100); if(pctCalc>99) pctCalc=99; setProgress(pctCalc); }catch(err){} });
-    es.addEventListener('progress', function(e){ /* 后端也会推送进度，但以本地按条数计算为准 */ });
-    es.addEventListener('status', function(e){ statusNode.textContent = e.data || ''; });
-    es.addEventListener('done', function(e){ setProgress(100); statusNode.textContent = e.data || ('采集完成，共'+received+'条'); es.close(); });
-    es.addEventListener('error', function(e){ setProgress(0); statusNode.textContent='采集出错'; es.close(); layui.layer.msg('采集失败'); });
+    
+    function startStream(){
+      var es = new EventSource('/admin/collector/stream?'+qs.toString());
+      es.addEventListener('item', function(e){ 
+        try{ 
+          var it = JSON.parse(e.data); 
+          appendItem(it); 
+          received++; 
+          var pctCalc = Math.round(received/Math.max(cnt,1)*100); 
+          if(pctCalc>99) pctCalc=99; 
+          setProgress(pctCalc); 
+          statusNode.textContent = '正在采集: ' + received + ' / ' + cnt;
+        }catch(err){} 
+      });
+      
+      es.addEventListener('status', function(e){ statusNode.textContent = e.data || ''; });
+      
+      es.addEventListener('done', function(e){ 
+        setProgress(100); 
+        statusNode.textContent = e.data || ('采集完成，共'+received+'条'); 
+        es.close(); 
+      });
+      
+      es.addEventListener('error', function(e){
+        es.close();
+        if(attempts < 1){
+          attempts += 1;
+          statusNode.textContent='连接中断，正在重试...';
+          setTimeout(startStream, 800);
+        } else {
+          setProgress(0);
+          statusNode.textContent='采集连接断开';
+          // layer.msg('采集结束');
+        }
+      });
+    }
+    startStream();
   });
 
   document.getElementById('saveSelectedBtn').addEventListener('click', function(){
     var items = (window.__collector_items || []).filter(function(it){ return !!it.__selected; });
+    if(items.length === 0){ layer.msg('请先勾选卡片'); return; }
     var kw = document.getElementById('keywordInput').value.trim();
-  fetch('/admin/collector/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({keyword: kw, items: items})})
-      .then(function(r){ if(!r.ok){ throw new Error('保存接口错误 '+ r.status); } return r.json(); })
-      .then(function(resp){ layui.layer.msg('已保存 '+ (resp.saved_ids||[]).length +' 条'); })
-      .catch(function(err){ layui.layer.msg(err.message || '保存失败'); });
+    var idx = layer.load(2);
+    fetch('/admin/collector/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({keyword: kw, items: items})})
+      .then(function(r){ return r.json(); })
+      .then(function(resp){ layer.close(idx); layer.msg('已保存 '+ (resp.saved_ids||[]).length +' 条'); })
+      .catch(function(err){ layer.close(idx); layer.msg('保存失败'); });
   });
 });
 </script>

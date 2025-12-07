@@ -1,62 +1,293 @@
 {% extends 'base_layout.html' %}
 {% block content %}
 <style>
-  .content-wrapper{max-width:980px;margin:0 auto}
-  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:15px}
-  .toolbar .layui-input{background:#fff !important;color:#333 !important;border-color:#dcdfe6 !important}
-  .toolbar select.layui-select{background:#fff !important;color:#333 !important;border-color:#dcdfe6 !important}
-  .table-container{margin-top:10px}
-  .pager{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
-  .pager a, .pager span{padding:4px 8px;border:1px solid #2B384B;color:#7C8B9F}
-  .pager .active{background:#009BFF;color:#fff;border-color:#009BFF}
-  .ops{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
-  .ops .layui-btn-xs{height:26px;line-height:26px;padding:0 10px;font-size:12px}
-  .select-col{width:32px}
+  /* 全局容器：深色科技背景 */
+  .tech-container {
+    position: relative;
+    width: 100%;
+    min-height: 85vh;
+    background: radial-gradient(circle at center, #0b1120 0%, #0f172a 100%);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px;
+    color: #fff;
+  }
+
+  /* 背景网格装饰 */
+  .tech-grid {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+      linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  /* 标题区域 */
+  .tech-header {
+    z-index: 10;
+    text-align: center;
+    margin-bottom: 30px;
+    animation: fadeInDown 1s ease-out;
+  }
+  
+  .tech-title {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+    margin-bottom: 8px;
+  }
+  
+  .tech-subtitle {
+    font-size: 14px;
+    color: #94a3b8;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* 筛选工具栏 */
+  .toolbar-panel {
+    width: 100%;
+    max-width: 1200px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    margin-bottom: 20px;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  .tech-input {
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    height: 38px;
+    box-sizing: border-box;
+    transition: all 0.3s;
+  }
+  .tech-input:focus { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.3); outline: none; }
+
+  .tech-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2 4L6 8L10 4' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 30px;
+    cursor: pointer;
+  }
+
+  /* 按钮 */
+  .tech-btn {
+    background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+    color: white; border: none; padding: 0 20px; height: 38px; line-height: 38px;
+    border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.3s;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.3); display: inline-flex; align-items: center; justify-content: center;
+  }
+  .tech-btn:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(56, 189, 248, 0.6); color: #fff; }
+  
+  .tech-btn-warn { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 0 10px rgba(245, 158, 11, 0.3); }
+  .tech-btn-warn:hover { box-shadow: 0 0 20px rgba(245, 158, 11, 0.6); }
+
+  /* 表格容器 */
+  .table-container {
+    width: 100%;
+    max-width: 1200px;
+    z-index: 10;
+    animation: fadeInUp 1s ease-out;
+  }
+
+  /* 科技风表格 - 悬浮行设计 */
+  .tech-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 12px; /* 行间距 */
+  }
+  
+  .tech-table th {
+    text-align: left;
+    padding: 15px 20px;
+    font-size: 13px;
+    color: #94a3b8;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  
+  .tech-row {
+    background: rgba(30, 41, 59, 0.4);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+  
+  .tech-row td {
+    padding: 15px 20px;
+    font-size: 14px;
+    color: #cbd5e1;
+    border-top: 1px solid rgba(56, 189, 248, 0.1);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 300px;
+  }
+  
+  .tech-row td:first-child {
+    border-left: 1px solid rgba(56, 189, 248, 0.1);
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+  }
+  
+  .tech-row td:last-child {
+    border-right: 1px solid rgba(56, 189, 248, 0.1);
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+
+  /* 悬浮特效 */
+  .tech-row:hover {
+    transform: translateY(-5px) scale(1.01);
+    background: rgba(30, 41, 59, 0.8);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4), 0 0 15px rgba(56, 189, 248, 0.2);
+    z-index: 10;
+  }
+  .tech-row:hover td {
+    border-color: rgba(56, 189, 248, 0.5);
+    color: #fff;
+  }
+
+  /* 链接样式 */
+  .tech-link { color: #38bdf8; text-decoration: none; transition: color 0.2s; }
+  .tech-link:hover { color: #fff; text-decoration: underline; }
+
+  /* 操作按钮组 */
+  .ops-btn {
+    padding: 4px 8px;
+    font-size: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #94a3b8;
+    transition: all 0.2s;
+    margin-right: 5px;
+  }
+  .ops-btn:hover { border-color: #fff; color: #fff; }
+  .ops-primary { border-color: #38bdf8; color: #38bdf8; }
+  .ops-primary:hover { background: rgba(56, 189, 248, 0.15); color: #fff; }
+  .ops-warn { border-color: #f59e0b; color: #f59e0b; }
+  .ops-warn:hover { background: rgba(245, 158, 11, 0.15); color: #fff; }
+  .ops-danger { border-color: #ef4444; color: #ef4444; }
+  .ops-danger:hover { background: rgba(239, 68, 68, 0.15); color: #fff; }
+
+  /* 分页器 */
+  .tech-pager {
+    width: 100%; max-width: 1200px;
+    margin-top: 30px;
+    display: flex; justify-content: flex-end; gap: 10px;
+    z-index: 10;
+  }
+  .pager-item {
+    padding: 6px 14px;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 6px;
+    color: #94a3b8;
+    background: rgba(15, 23, 42, 0.6);
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .pager-item:hover { border-color: #38bdf8; color: #fff; }
+  .pager-item.active { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #38bdf8; }
+  .pager-item.disabled { opacity: 0.5; cursor: not-allowed; }
+
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 
-<div class="content-wrapper">
-  <h2>数据仓库管理</h2>
-  <div class="toolbar">
-    <input id="q" class="layui-input" placeholder="搜索标题或概要" value="{{ q }}" style="flex:1">
-    <input id="source" class="layui-input" placeholder="来源筛选（可不填）" value="{{ source }}" style="width:180px">
-    <select id="perPage" class="layui-select" style="width:120px">
-      <option value="10" {% if per_page==10 %}selected{% endif %}>10/页</option>
-      <option value="20" {% if per_page==20 %}selected{% endif %}>20/页</option>
-      <option value="50" {% if per_page==50 %}selected{% endif %}>50/页</option>
+<div class="tech-container">
+  <div class="tech-grid"></div>
+  
+  <div class="tech-header">
+    <div class="tech-title">数据仓库管理</div>
+    <div class="tech-subtitle">DATA WAREHOUSE & KNOWLEDGE BASE</div>
+  </div>
+
+  <div class="toolbar-panel">
+    <input id="q" class="tech-input" placeholder="搜索标题或概要..." value="{{ q }}" style="flex:1; min-width:200px;">
+    <input id="source" class="tech-input" placeholder="来源筛选" value="{{ source }}" style="width:150px;">
+    <select id="perPage" class="tech-input tech-select" style="width:120px;">
+      <option value="10" {% if per_page==10 %}selected{% endif %}>10条/页</option>
+      <option value="20" {% if per_page==20 %}selected{% endif %}>20条/页</option>
+      <option value="50" {% if per_page==50 %}selected{% endif %}>50条/页</option>
     </select>
-    <button id="searchBtn" class="layui-btn layui-bg-blue">查询</button>
-    <button id="deepBtn" class="layui-btn layui-bg-orange">详细内容采集</button>
+    <button id="searchBtn" class="tech-btn">
+      <i class="layui-icon layui-icon-search" style="margin-right:5px;"></i> 查询
+    </button>
+    <button id="deepBtn" class="tech-btn tech-btn-warn">
+      <i class="layui-icon layui-icon-engine" style="margin-right:5px;"></i> 详细采集
+    </button>
   </div>
 
   <div class="table-container">
-    <table class="layui-table">
+    <table class="tech-table">
       <thead>
         <tr>
-          <th class="select-col"><input type="checkbox" id="chkAll"></th>
-          <th>ID</th>
+          <th style="width:50px; text-align:center;"><input type="checkbox" id="chkAll"></th>
+          <th style="width:80px;">ID</th>
           <th>标题</th>
-          <th>来源</th>
-          <th>采集时间</th>
-          <th>深度</th>
-          <th style="width:240px">操作</th>
+          <th style="width:150px;">来源</th>
+          <th style="width:180px;">采集时间</th>
+          <th style="width:80px;">深度</th>
+          <th style="width:250px;">操作</th>
         </tr>
       </thead>
       <tbody>
         {% for record in records %}
-        <tr>
-          <td class="select-col"><input type="checkbox" class="chkRow" value="{{ record.id }}"></td>
-          <td>{{ record.id }}</td>
-          <td><a href="{{ record.original_url }}" target="_blank">{{ record.title }}</a></td>
-          <td>{{ record.source }}</td>
-          <td>{{ record.created_at }}</td>
-          <td>{{ '是' if record.deep_collected else '否' }}</td>
+        <tr class="tech-row">
+          <td style="text-align:center;"><input type="checkbox" class="chkRow" value="{{ record.id }}"></td>
+          <td style="font-family:'JetBrains Mono',monospace; color:#64748b;">#{{ record.id }}</td>
           <td>
-            <div class="ops">
-              <button class="layui-btn layui-btn-normal layui-btn-xs preview-btn" data-id="{{ record.id }}">预览</button>
-              <button class="layui-btn layui-btn-warm layui-btn-xs deep-one" data-id="{{ record.id }}">详细采集</button>
-              <a href="{{ url_for('admin.edit_record', id=record.id) }}" class="layui-btn layui-bg-green layui-btn-xs">编辑</a>
-              <a href="{{ url_for('admin.delete_record', id=record.id) }}" class="layui-btn layui-btn-danger layui-btn-xs" onclick="return confirm('确定删除？')">删除</a>
-            </div>
+            <a href="{{ record.original_url }}" target="_blank" class="tech-link" title="{{ record.title }}">
+              {{ record.title }}
+            </a>
+          </td>
+          <td>
+            <span style="padding:2px 8px; background:rgba(255,255,255,0.05); border-radius:4px; font-size:12px;">
+              {{ record.source }}
+            </span>
+          </td>
+          <td style="font-size:12px; color:#94a3b8;">{{ record.created_at }}</td>
+          <td>
+            {% if record.deep_collected %}
+            <span style="color:#34d399;"><i class="layui-icon layui-icon-ok"></i> 是</span>
+            {% else %}
+            <span style="color:#64748b;">否</span>
+            {% endif %}
+          </td>
+          <td>
+            <button class="ops-btn ops-primary preview-btn" data-id="{{ record.id }}">预览</button>
+            <button class="ops-btn ops-warn deep-one" data-id="{{ record.id }}">采集</button>
+            {% if current_user.is_admin %}
+            <a href="{{ url_for('admin.edit_record', id=record.id) }}" class="ops-btn">编辑</a>
+            <a href="{{ url_for('admin.delete_record', id=record.id) }}" class="ops-btn ops-danger" onclick="return confirm('确定删除？')">删除</a>
+            {% endif %}
           </td>
         </tr>
         {% endfor %}
@@ -65,17 +296,19 @@
   </div>
 
   {% set total_pages = (total + per_page - 1) // per_page %}
-  <div class="pager">
+  <div class="tech-pager">
     {% if page > 1 %}
-    <a href="{{ url_for('admin.data_warehouse', page=page-1, per_page=per_page, q=q, source=source) }}">上一页</a>
+    <a href="{{ url_for('admin.data_warehouse', page=page-1, per_page=per_page, q=q, source=source) }}" class="pager-item">上一页</a>
     {% else %}
-    <span>上一页</span>
+    <span class="pager-item disabled">上一页</span>
     {% endif %}
-    <span class="active">{{ page }}/{{ total_pages }}</span>
+    
+    <span class="pager-item active">{{ page }} / {{ total_pages }}</span>
+    
     {% if page < total_pages %}
-    <a href="{{ url_for('admin.data_warehouse', page=page+1, per_page=per_page, q=q, source=source) }}">下一页</a>
+    <a href="{{ url_for('admin.data_warehouse', page=page+1, per_page=per_page, q=q, source=source) }}" class="pager-item">下一页</a>
     {% else %}
-    <span>下一页</span>
+    <span class="pager-item disabled">下一页</span>
     {% endif %}
   </div>
 </div>
@@ -85,6 +318,20 @@
 <script>
 layui.use(['layer'], function(){
   var layer = layui.layer;
+  
+  // 注入自定义弹窗样式
+  var style = document.createElement('style');
+  style.innerHTML = `
+    .tech-layer-content { padding: 20px; color: #e2e8f0; background: #0f172a; height: 100%; box-sizing: border-box; overflow-y: auto; }
+    .tech-layer-title { font-size: 18px; font-weight: 700; color: #38bdf8; margin-bottom: 15px; border-bottom: 1px solid rgba(56,189,248,0.2); padding-bottom: 10px; }
+    .tech-layer-meta { font-size: 12px; color: #94a3b8; margin-bottom: 20px; background: rgba(30,41,59,0.5); padding: 10px; border-radius: 6px; }
+    .tech-layer-body { font-size: 14px; line-height: 1.8; color: #cbd5e1; white-space: pre-wrap; word-break: break-word; font-family: 'JetBrains Mono', monospace; }
+    .tech-link { color: #38bdf8; text-decoration: none; }
+    .tech-link:hover { text-decoration: underline; }
+  `;
+  document.head.appendChild(style);
+
+  // 搜索逻辑
   document.getElementById('searchBtn').addEventListener('click', function(){
     var q = document.getElementById('q').value.trim();
     var source = document.getElementById('source').value.trim();
@@ -96,37 +343,54 @@ layui.use(['layer'], function(){
     url.searchParams.set('page', '1');
     window.location.href = url.toString();
   });
-  // AI分析模块已移除
+
+  // 预览逻辑
   document.querySelectorAll('.preview-btn').forEach(function(btn){
     btn.addEventListener('click', function(){
       var id = btn.getAttribute('data-id');
-      var idx = layer.load(2);
+      var idx = layer.load(2, {shade: [0.5,'#000']});
       fetch('/admin/data_warehouse/preview/'+id)
         .then(function(r){ return r.json(); })
         .then(function(resp){
           layer.close(idx);
           if(resp.status === 'ok'){
             var title = resp.title || ('记录 #'+resp.id);
-            var source = resp.source || '';
+            var source = resp.source || '未知来源';
             var url = resp.original_url || '';
-            var content = resp.deep_content || '';
+            var content = resp.deep_content || '暂无详细内容';
+            
             function esc(s){ return (s||'').replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
-            var linkHtml = url ? '<a href="'+ esc(url) +'" target="_blank">点击跳转原文</a>' : '无链接';
-            var contentHtml = content ? '<div style="white-space:pre-wrap;word-break:break-word;line-height:1.6">'+ esc(content) +'</div>' : '<div style="color:#999">暂无内容</div>';
-            var html = ''+
-              '<div style="padding:10px">'+
-                '<div style="font-size:16px;font-weight:600;margin-bottom:10px">'+ esc(title) +'</div>'+
-                '<div style="font-size:12px;color:#666;margin-bottom:12px">来源：'+ esc(source || '未知来源') +' | 链接：'+ linkHtml +'</div>'+
-                contentHtml+
-              '</div>';
-            layer.open({ title: '内容预览', area: ['720px','540px'], content: html });
+            
+            var linkHtml = url ? '<a href="'+ esc(url) +'" target="_blank" class="tech-link">点击跳转原文链接 <i class="layui-icon layui-icon-link"></i></a>' : '无链接';
+            
+            var html = `
+              <div class="tech-layer-content">
+                <div class="tech-layer-title">${esc(title)}</div>
+                <div class="tech-layer-meta">
+                  <span style="margin-right:15px;">来源：${esc(source)}</span>
+                  <span>${linkHtml}</span>
+                </div>
+                <div class="tech-layer-body">${esc(content)}</div>
+              </div>
+            `;
+            
+            layer.open({ 
+              type: 1,
+              title: false, 
+              area: ['800px','600px'], 
+              shadeClose: true,
+              skin: 'layui-layer-molv',
+              content: html 
+            });
           } else {
-            layer.msg(resp.message || '预览失败');
+            layer.msg(resp.message || '预览失败', {icon: 2});
           }
         })
-        .catch(function(){ layer.close(idx); layer.msg('预览失败'); });
+        .catch(function(){ layer.close(idx); layer.msg('请求预览失败', {icon: 2}); });
     });
   });
+
+  // 全选逻辑
   var chkAll = document.getElementById('chkAll');
   if(chkAll){
     chkAll.addEventListener('change', function(){
@@ -134,19 +398,31 @@ layui.use(['layer'], function(){
       document.querySelectorAll('.chkRow').forEach(function(x){ x.checked = c; });
     });
   }
+
+  // 深度采集逻辑
   function doDeep(ids){
-    var idx = layer.load(2);
-    fetch('/admin/data_warehouse/deep_collect', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ids: ids}) })
+    var idx = layer.load(2, {shade: [0.5,'#000']});
+    fetch('/admin/data_warehouse/deep_collect', { 
+      method: 'POST', 
+      headers: {'Content-Type':'application/json'}, 
+      body: JSON.stringify({ids: ids}) 
+    })
       .then(function(r){ return r.json(); })
-      .then(function(resp){ layer.close(idx); layer.msg('成功: '+ (resp.updated||[]).length +', 失败: '+ (resp.failed||[]).length); })
-      .catch(function(){ layer.close(idx); layer.msg('详细采集失败'); });
+      .then(function(resp){ 
+        layer.close(idx); 
+        layer.msg('采集完成: 成功 '+ (resp.updated||[]).length +', 失败 '+ (resp.failed||[]).length, {icon: 1}); 
+        setTimeout(function(){ location.reload(); }, 1500);
+      })
+      .catch(function(){ layer.close(idx); layer.msg('详细采集请求失败', {icon: 2}); });
   }
+
   document.getElementById('deepBtn').addEventListener('click', function(){
     var ids = [];
     document.querySelectorAll('.chkRow:checked').forEach(function(x){ ids.push(parseInt(x.value,10)); });
     if(ids.length === 0){ layer.msg('请先勾选数据'); return; }
     doDeep(ids);
   });
+  
   document.querySelectorAll('.deep-one').forEach(function(btn){
     btn.addEventListener('click', function(){ var id = parseInt(btn.getAttribute('data-id'),10); doDeep([id]); });
   });

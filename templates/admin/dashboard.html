@@ -5,33 +5,53 @@
   :root {
     --bg-color: #0b1120;
     --card-bg: rgba(30, 41, 59, 0.7);
-    --border-color: #334155;
+    --border-color: #475569;
     --text-main: #e2e8f0;
     --text-sub: #94a3b8;
     --accent: #38bdf8;
   }
+  
+  /* 强制覆盖 Layui 和全局样式 */
+  body .layui-body {
+    padding: 0 !important;
+    overflow: hidden !important;
+    background-color: var(--bg-color) !important;
+    left: 200px !important;
+    top: 50px !important;
+    bottom: 0 !important;
+  }
+
   .dashboard-container {
     background-color: var(--bg-color);
     color: var(--text-main);
-    min-height: calc(100vh - 80px);
-    padding: 16px;
+    height: 100% !important;
+    width: 100% !important;
+    padding: 10px !important;
+    box-sizing: border-box !important;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 10px;
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
   }
   
   /* Header & KPIs */
   .kpi-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
+    gap: 10px;
+    flex-shrink: 0; /* 防止被压缩 */
+    height: 90px; /* 固定高度 */
   }
   .kpi-card {
     background: var(--card-bg);
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    padding: 16px;
+    padding: 5px 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -40,15 +60,16 @@
     backdrop-filter: blur(4px);
   }
   .kpi-value {
-    font-size: 2rem;
+    font-size: 1.8rem;
     font-weight: 700;
     color: var(--accent);
     text-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+    line-height: 1.2;
   }
   .kpi-label {
-    font-size: 0.875rem;
+    font-size: 0.8rem;
     color: var(--text-sub);
-    margin-top: 4px;
+    margin-top: 2px;
     text-transform: uppercase;
     letter-spacing: 1px;
   }
@@ -56,10 +77,19 @@
   /* Main Grid */
   .main-grid {
     display: grid;
-    grid-template-columns: 25% 50% 25%;
-    gap: 16px;
+    grid-template-columns: 28% 44% 28%; /* 调整比例 */
+    gap: 10px;
     flex: 1;
-    min-height: 600px;
+    min-height: 0; /* 关键：允许 grid item 内部滚动或自适应 */
+    height: 100%;
+    overflow: hidden;
+  }
+  .main-grid > div { 
+      height: 100%; 
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
   }
   
   /* Panels */
@@ -73,7 +103,7 @@
     position: relative;
   }
   .panel-header {
-    padding: 12px 16px;
+    padding: 6px 10px;
     background: rgba(0, 0, 0, 0.2);
     border-bottom: 1px solid var(--border-color);
     font-weight: 600;
@@ -81,12 +111,16 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    font-size: 0.9rem;
+    height: 36px; /* 固定头部高度 */
+    box-sizing: border-box;
   }
   .panel-body {
     flex: 1;
-    padding: 10px;
+    padding: 5px;
     position: relative;
     overflow: hidden;
+    height: calc(100% - 36px); /* 显式计算高度 */
   }
   
   /* Specific Components */
@@ -102,7 +136,7 @@
     padding-right: 4px;
   }
   .news-item {
-    padding: 10px;
+    padding: 8px;
     border-bottom: 1px solid rgba(51, 65, 85, 0.5);
     transition: background 0.2s;
     cursor: pointer;
@@ -111,16 +145,17 @@
     background: rgba(255, 255, 255, 0.05);
   }
   .news-title {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     color: #f1f5f9;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1; /* 改为1行，更紧凑 */
+    line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
   .news-meta {
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     color: #64748b;
     display: flex;
     justify-content: space-between;
@@ -137,16 +172,17 @@
     overflow-y: auto;
     background: rgba(0, 0, 0, 0.3);
     border-radius: 4px;
-    padding: 10px;
-    margin-bottom: 10px;
+    padding: 8px;
+    margin-bottom: 6px;
     font-size: 0.85rem;
-    line-height: 1.5;
+    line-height: 1.4;
     color: #cbd5e1;
     border: 1px solid #334155;
   }
   .ai-input-box {
     display: flex;
-    gap: 8px;
+    gap: 6px;
+    height: 32px;
   }
   .ai-input {
     flex: 1;
@@ -154,8 +190,9 @@
     border: 1px solid #475569;
     border-radius: 4px;
     color: white;
-    padding: 8px;
+    padding: 4px 8px;
     outline: none;
+    font-size: 0.85rem;
   }
   .ai-input:focus {
     border-color: var(--accent);
@@ -165,10 +202,11 @@
     color: #0f172a;
     border: none;
     border-radius: 4px;
-    padding: 0 16px;
+    padding: 0 12px;
     font-weight: 600;
     cursor: pointer;
     transition: opacity 0.2s;
+    font-size: 0.85rem;
   }
   .ai-btn:hover {
     opacity: 0.9;
@@ -185,10 +223,10 @@
     background: #0f172a;
     border-radius: 4px;
     padding: 2px;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
   }
   .view-btn {
-    padding: 4px 12px;
+    padding: 2px 8px;
     cursor: pointer;
     border-radius: 2px;
     color: #64748b;
@@ -200,15 +238,15 @@
   }
 
   /* Scrollbar */
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb { background: #475569; border-radius: 2px; }
   ::-webkit-scrollbar-thumb:hover { background: #64748b; }
   
   /* Markdown Styles in AI Result */
   .ai-result strong { color: var(--accent); }
-  .ai-result ul { padding-left: 20px; margin: 8px 0; }
-  .ai-result li { margin-bottom: 4px; }
+  .ai-result ul { padding-left: 16px; margin: 4px 0; }
+  .ai-result li { margin-bottom: 2px; }
 </style>
 
 <div class="dashboard-container">
@@ -236,14 +274,14 @@
   <div class="main-grid">
     
     <!-- Left Column -->
-    <div style="display: flex; flex-direction: column; gap: 16px;">
-      <div class="panel" style="height: 40%;">
+    <div style="display: flex; flex-direction: column; gap: 16px; height: 100%;">
+      <div class="panel" style="flex: 4;">
         <div class="panel-header">来源分布 (饼图)</div>
         <div class="panel-body">
           <div id="chart_pie" class="chart-container"></div>
         </div>
       </div>
-      <div class="panel" style="height: 60%;">
+      <div class="panel" style="flex: 6;">
         <div class="panel-header">最新采集</div>
         <div class="panel-body">
           <div id="list_latest" class="news-list"></div>
@@ -256,7 +294,7 @@
       <div class="panel-header">
         <span>全球舆情态势</span>
         <div class="view-switch">
-          <div class="view-btn active" onclick="switchMap('3d')">3D地球</div>
+          <div class="view-btn" onclick="switchMap('3d')">3D地球</div>
           <div class="view-btn" onclick="switchMap('2d')">2D地图</div>
         </div>
       </div>
@@ -267,14 +305,14 @@
     </div>
 
     <!-- Right Column -->
-    <div style="display: flex; flex-direction: column; gap: 16px;">
-      <div class="panel" style="height: 40%;">
+    <div style="display: flex; flex-direction: column; gap: 16px; height: 100%;">
+      <div class="panel" style="flex: 4;">
         <div class="panel-header">趋势分析 (柱状图)</div>
         <div class="panel-body">
           <div id="chart_bar" class="chart-container"></div>
         </div>
       </div>
-      <div class="panel" style="height: 60%;">
+      <div class="panel" style="flex: 6;">
         <div class="panel-header">AI 智能分析</div>
         <div class="panel-body">
           <div class="ai-container">
@@ -311,6 +349,7 @@ var chartPie = null;
 var chartBar = null;
 var chartMap2D = null;
 var chartMap3D = null; // delay init
+window.__echarts_gl_loaded = false;
 
 // Resize handler
 window.addEventListener('resize', function(){
@@ -322,7 +361,7 @@ window.addEventListener('resize', function(){
 
 // 1. Load Basic Data (KPI, List, Bar)
 function loadBasicData() {
-  fetch('{{ url_for('admin.dashboard_latest') }}').then(r=>r.json()).then(d=>{
+  fetch("{{ url_for('admin.dashboard_latest') }}").then(r=>r.json()).then(d=>{
     // KPIs
     document.getElementById('kpi_total').innerText = numFmt(d.total);
     document.getElementById('kpi_week').innerText = numFmt(d.week);
@@ -340,20 +379,20 @@ function loadBasicData() {
     var xData = (d.by_day||[]).map(x=>x.day.substring(5));
     var yData = (d.by_day||[]).map(x=>x.count);
     if(!window.echarts){ return; }
-    chartBar = chartBar || echarts.init(document.getElementById('chart_bar'));
-    chartBar.setOption({
-      tooltip: { trigger: 'axis' },
-      grid: { top: 20, right: 10, bottom: 20, left: 40, containLabel: true },
-      xAxis: { type: 'category', data: xData, axisLabel: { color: '#94a3b8' } },
-      yAxis: { type: 'value', splitLine: { lineStyle: { color: '#334155' } }, axisLabel: { color: '#94a3b8' } },
-      series: [{ type: 'bar', data: yData, itemStyle: { color: '#38bdf8', borderRadius: [4,4,0,0] } }]
-    });
+  chartBar = chartBar || echarts.init(document.getElementById('chart_bar'));
+  chartBar.setOption({
+    tooltip: { trigger: 'axis' },
+    grid: { top: 25, right: 10, bottom: 0, left: 0, containLabel: true },
+    xAxis: { type: 'category', data: xData, axisLabel: { color: '#94a3b8', fontSize: 9, interval: 0 } },
+    yAxis: { type: 'value', splitLine: { lineStyle: { color: '#334155' } }, axisLabel: { color: '#94a3b8', fontSize: 9 } },
+    series: [{ type: 'bar', data: yData, barWidth: '60%', itemStyle: { color: '#38bdf8', borderRadius: [4,4,0,0] } }]
+  });
   });
 }
 
 // 2. Load Pie Data
 function loadPieData() {
-  fetch('{{ url_for('admin.dashboard_source_pie') }}').then(r=>r.json()).then(res=>{
+  fetch("{{ url_for('admin.dashboard_source_pie') }}").then(r=>r.json()).then(res=>{
     var data = res.data || [];
     // KPI Sources
     document.getElementById('kpi_sources').innerText = data.length;
@@ -362,10 +401,10 @@ function loadPieData() {
     chartPie = chartPie || echarts.init(document.getElementById('chart_pie'));
     chartPie.setOption({
       tooltip: { trigger: 'item' },
-      legend: { type: 'scroll', bottom: 0, textStyle: { color: '#94a3b8' } },
+      legend: { type: 'scroll', bottom: 0, itemWidth: 8, itemHeight: 8, textStyle: { color: '#94a3b8', fontSize: 9 } },
       series: [{
         type: 'pie',
-        radius: ['40%', '70%'],
+        radius: ['60%', '90%'],
         center: ['50%', '45%'],
         itemStyle: { borderRadius: 5, borderColor: '#1e293b', borderWidth: 2 },
         label: { show: false },
@@ -380,59 +419,78 @@ function loadMaps() {
   if(!window.echarts){ return; }
   chartMap2D = chartMap2D || echarts.init(document.getElementById('chart_map_2d'));
   // Load GeoJSON
-  fetch('{{ url_for('admin.china_geojson') }}').then(r=>r.json()).then(geo=>{
+  fetch("{{ url_for('admin.china_geojson') }}").then(r=>r.json()).then(geo=>{
     echarts.registerMap('china', geo);
     
     // Load Heatmap Data
-    fetch('{{ url_for('admin.dashboard_heatmap') }}?days=30').then(r=>r.json()).then(d=>{
+    fetch("{{ url_for('admin.dashboard_heatmap') }}?days=30").then(r=>r.json()).then(d=>{
       var data = (d.provinces||[]).map(x=>{
         return { name: normalizeProvinceName(x.name), value: x.value }
       });
       var maxVal = Math.max(...data.map(x=>x.value), 100);
 
-      // 2D Map Option
+  /* 2D Map Option */
       chartMap2D.setOption({
-        visualMap: { min: 0, max: maxVal, text:['High','Low'], textStyle:{color:'#fff'}, inRange: { color: ['#bae6fd','#0ea5e9','#0369a1'] }, bottom: 20, left: 20 },
+        tooltip: { trigger: 'item', formatter: function(p){ return (p.name||'') + '：' + (p.value||0); } },
+        visualMap: { min: 0, max: maxVal, text:['High','Low'], textStyle:{color:'#fff', fontSize: 10}, inRange: { color: ['#bae6fd','#0ea5e9','#0369a1'] }, itemWidth: 8, itemHeight: 50, bottom: 5, left: 5 },
         geo: {
-          map: 'china', roam: true,
-          label: { show: true, color: '#ffffff', fontSize: 10 },
+          map: 'china', roam: true, zoom: 1.3,
+          label: { show: true, color: '#ffffff', fontSize: 9 },
           itemStyle: { areaColor: '#1e293b', borderColor: '#38bdf8' },
           emphasis: { itemStyle: { areaColor: '#0ea5e9' }, label: { show: true, color: '#ffffff' } }
         },
-        series: [{ type: 'map', geoIndex: 0, data: data, label: { show: true, color: '#ffffff', fontSize: 10 } }]
+        series: [{ type: 'map', geoIndex: 0, data: data, label: { show: true, color: '#ffffff', fontSize: 9 } }]
       });
 
-      // 3D Earth Option
-      // 需要 echarts-gl 支持。如果未加载成功，这块会报错。
-      // 动态加载本地 echarts-gl（若存在）
+      
       loadEchartsGL(function(){
         try {
           chartMap3D = echarts.init(document.getElementById('chart_map_3d'));
-          chartMap3D.setOption({
+          var ROOT_WORLD = '{{ url_for('admin.earth_world') }}';
+          var ROOT_STAR = '{{ url_for('admin.earth_starfield') }}';
+          var ROOT_HDR = '{{ url_for('admin.earth_pisa_hdr') }}';
+          var opt3d = {
             backgroundColor: '#000',
             globe: {
-              baseTexture: null,
-              heightTexture: null,
+              baseTexture: ROOT_WORLD,
+              heightTexture: ROOT_WORLD,
               displacementScale: 0.04,
               shading: 'realistic',
-              environment: '#000000',
+              environment: ROOT_STAR,
               realisticMaterial: { roughness: 0.9 },
               postEffect: { enable: true },
-              atmosphere: { show: true },
               light: {
                 main: { intensity: 5, shadow: true },
-                ambient: { intensity: 0.2 }
+                ambientCubemap: { texture: ROOT_HDR, diffuseIntensity: 0.2 }
               },
-              viewControl: { autoRotate: true, autoRotateSpeed: 5 }
-            },
-            series: []
-          });
-          // 简单的纹理生成代替贴图，避免跨域问题
-          createEarthTexture();
+              viewControl: { autoRotate: true, autoRotateSpeed: 5, distance: 160 }
+            }
+          };
+          chartMap3D.setOption(opt3d);
         } catch(e) {
-          console.warn('GL init failed:', e);
-          document.getElementById('chart_map_3d').innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#64748b;">3D Earth requires WebGL & echarts-gl</div>';
+          try {
+            chartMap3D = chartMap3D || echarts.init(document.getElementById('chart_map_3d'));
+            chartMap3D.setOption({
+              backgroundColor: '#000',
+              globe: { displacementScale: 0.04, shading: 'realistic', realisticMaterial: { roughness: 0.9 }, postEffect: { enable: true }, light: { main: { intensity: 5, shadow: true } }, viewControl: { autoRotate: true, distance: 160 } }
+            });
+            createEarthTexture();
+          } catch(err) {
+            document.getElementById('chart_map_3d').innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#64748b;">3D Earth requires WebGL & echarts-gl</div>';
+          }
         }
+        try{
+          var btns=document.querySelectorAll('.view-btn');
+          btns.forEach(function(b){ b.classList.remove('active'); });
+          if(window.__echarts_gl_loaded){
+            document.getElementById('chart_map_2d').style.display='none';
+            btns[0] && btns[0].classList.add('active');
+          } else {
+            document.getElementById('chart_map_2d').style.display='block';
+            chartMap2D && chartMap2D.resize();
+            btns[1] && btns[1].classList.add('active');
+          }
+        }catch(_e){}
       });
     });
   });
@@ -440,9 +498,9 @@ function loadMaps() {
 
 function loadEchartsGL(cb){
   var s = document.createElement('script');
-  s.src = '{{ url_for('admin.echarts_gl_asset') }}';
-  s.onload = function(){ try{ cb && cb(); }catch(e){} };
-  s.onerror = function(){ try{ cb && cb(); }catch(e){} };
+  s.src = "{{ url_for('admin.echarts_gl_asset') }}";
+  s.onload = function(){ try{ window.__echarts_gl_loaded = true; cb && cb(); }catch(e){} };
+  s.onerror = function(){ try{ window.__echarts_gl_loaded = false; cb && cb(); }catch(e){} };
   document.head.appendChild(s);
 }
 
@@ -486,7 +544,7 @@ window.switchMap = function(mode) {
     document.getElementById('chart_map_2d').style.display = 'none';
   } else {
     document.getElementById('chart_map_2d').style.display = 'block';
-    chartMap2D.resize();
+    setTimeout(function(){ chartMap2D && chartMap2D.resize(); }, 10);
   }
 };
 
@@ -501,7 +559,7 @@ window.runAI = function() {
   btn.disabled = true; btn.innerText = '分析中...';
   box.innerHTML = '<div style="text-align:center;padding:20px;color:#94a3b8">AI 正在思考并分析数据...</div>';
   
-  fetch('{{ url_for('admin.dashboard_ai_analyze') }}', {
+  fetch("{{ url_for('admin.dashboard_ai_analyze') }}", {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({ instruction: txt, engine_id: (function(){ try{ var v = localStorage.getItem('cherry_engine_id'); return v? parseInt(v): null; }catch(e){ return null; } })() })

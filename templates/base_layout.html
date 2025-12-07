@@ -126,15 +126,16 @@
 
 
     /* 内容区域 */
-    .layui-body {
-      left: 200px; /* 适配侧边栏宽度 */
-      top: 50px; 
-      bottom: 0; 
-      background-color: #ffffff; /* 数据区背景改为白色 */
-      padding: 20px;
-      color: #333; /* 提升可读性 */
-      overflow-y: auto; 
-    }
+.layui-body {
+  left: 200px; /* 适配侧边栏宽度 */
+  top: 50px; 
+  bottom: 0; 
+  background-color: #ffffff; /* 数据区背景改为白色 */
+  padding: 20px;
+  color: #333; /* 提升可读性 */
+  overflow-y: auto; 
+  transition: opacity .18s ease;
+}
     
     /* 底部 - 如果不需要固定底部，可以隐藏或调整 */
     .layui-footer {
@@ -263,13 +264,14 @@
             <dd class="{% if request.endpoint == 'main.index' %}layui-this{% endif %}">
               <a href="{{ url_for('main.index') }}">首页</a>
             </dd>
-            {% if current_user.is_admin %}
             <dd class="{% if request.endpoint == 'admin.index' %}layui-this{% endif %}">
               <a href="{{ url_for('admin.index') }}">后台管理</a>
             </dd>
+            {% if current_user.is_admin %}
             <dd class="{% if request.endpoint == 'admin.users' %}layui-this{% endif %}">
               <a href="{{ url_for('admin.users') }}">用户管理</a>
             </dd>
+            {% endif %}
             <dd class="{% if request.endpoint == 'admin.settings' %}layui-this{% endif %}">
               <a href="{{ url_for('admin.settings') }}">系统设置</a>
             </dd>
@@ -285,6 +287,12 @@
             <dd class="{% if request.endpoint == 'admin.dashboard' %}layui-this{% endif %}">
               <a href="{{ url_for('admin.dashboard') }}">数据大屏</a>
             </dd>
+            <dd class="{% if request.endpoint == 'admin.chat' %}layui-this{% endif %}">
+              <a href="{{ url_for('admin.chat') }}">在线聊天</a>
+            </dd>
+            <dd class="{% if request.endpoint == 'admin.reports_page' %}layui-this{% endif %}">
+              <a href="{{ url_for('admin.reports_page') }}">报告管理</a>
+            </dd>
             <dd class="{% if request.endpoint == 'admin.ai_engines' %}layui-this{% endif %}">
               <a href="{{ url_for('admin.ai_engines') }}">AI引擎管理</a>
             </dd>
@@ -294,7 +302,6 @@
             <dd class="{% if request.endpoint == 'admin.data_warehouse' %}layui-this{% endif %}">
               <a href="{{ url_for('admin.data_warehouse') }}">数据仓库管理</a>
             </dd>
-            {% endif %}
           </dl>
         </li>
       </ul>
@@ -326,6 +333,29 @@
     var element = layui.element;
     var layer = layui.layer;
   });
+  (function(){
+    var prefetched = {};
+    function prefetch(url){
+      if(!url || prefetched[url]) return;
+      var u = String(url).trim();
+      if(!u || u.toLowerCase().startsWith('javascript:')) return;
+      try{
+        var link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = u;
+        link.as = 'document';
+        link.crossOrigin = 'use-credentials';
+        document.head.appendChild(link);
+        prefetched[u] = true;
+      }catch(_){ }
+    }
+    var links = document.querySelectorAll('.layui-nav-tree a[href]');
+    links.forEach(function(a){
+      a.addEventListener('mouseenter', function(){ prefetch(a.href); });
+      a.addEventListener('click', function(){ try{ document.querySelector('.layui-body').style.opacity = '0.6'; }catch(e){} });
+    });
+    window.addEventListener('pageshow', function(){ try{ document.querySelector('.layui-body').style.opacity = '1'; }catch(e){} });
+  })();
 </script>
 {% block scripts %}{% endblock %}
 </body>

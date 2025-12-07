@@ -1,28 +1,187 @@
 {% extends 'base_layout.html' %}
+
 {% block content %}
-<div style="max-width:720px;margin:0 auto">
-  <h2>编辑爬虫</h2>
-  <form method="post">
-    <div class="layui-form-item">
-      <label class="layui-form-label">名称</label>
-      <div class="layui-input-block"><input name="name" class="layui-input" value="{{ row.name }}"></div>
-    </div>
-    <div class="layui-form-item">
-      <label class="layui-form-label">key</label>
-      <div class="layui-input-block"><input name="key" class="layui-input" value="{{ row.key }}"></div>
-    </div>
-    <div class="layui-form-item">
-      <label class="layui-form-label">启用</label>
-      <div class="layui-input-block"><input type="checkbox" name="enabled" {% if row.enabled %}checked{% endif %}></div>
-    </div>
-    <div class="layui-form-item">
-      <label class="layui-form-label">配置JSON</label>
-      <div class="layui-input-block"><textarea name="config_json" class="layui-textarea" rows="8">{{ row.config_json }}</textarea></div>
-    </div>
-    <div class="layui-form-item">
-      <button type="submit" class="layui-btn layui-bg-blue">保存</button>
-      <a href="{{ url_for('admin.crawlers') }}" class="layui-btn layui-btn-primary">返回</a>
-    </div>
-  </form>
+<style>
+  /* 全局容器：深色科技背景 */
+  .tech-container {
+    position: relative;
+    width: 100%;
+    min-height: 85vh;
+    background: radial-gradient(circle at center, #0b1120 0%, #0f172a 100%);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    color: #fff;
+  }
+
+  /* 背景网格装饰 */
+  .tech-grid {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+      linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* 雷达扫描背景 */
+  .radar-bg {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 800px; height: 800px;
+    border-radius: 50%;
+    border: 1px solid rgba(56, 189, 248, 0.1);
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .radar-bg::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: conic-gradient(from 0deg, transparent 0deg, transparent 270deg, rgba(56, 189, 248, 0.1) 360deg);
+    border-radius: 50%;
+    animation: radarSpin 4s linear infinite;
+  }
+  .radar-circle {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(56, 189, 248, 0.1);
+    border-radius: 50%;
+  }
+  .radar-circle:nth-child(1) { width: 200px; height: 200px; }
+  .radar-circle:nth-child(2) { width: 400px; height: 400px; }
+  .radar-circle:nth-child(3) { width: 600px; height: 600px; }
+  
+  @keyframes radarSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* 编辑卡片 */
+  .edit-card {
+    width: 100%;
+    max-width: 600px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    padding: 40px;
+    z-index: 10;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  .card-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 30px;
+    text-align: center;
+    background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* 表单样式 */
+  .tech-form-row { margin-bottom: 20px; }
+  .tech-form-row label { display: block; margin-bottom: 8px; color: #94a3b8; font-size: 13px; letter-spacing: 1px; }
+  .tech-input {
+    width: 100%;
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    color: #fff;
+    padding: 12px;
+    border-radius: 6px;
+    transition: all 0.3s;
+  }
+  .tech-input:focus {
+    border-color: #38bdf8;
+    background: rgba(30, 41, 59, 0.9);
+    outline: none;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+  }
+  .tech-textarea { min-height: 150px; resize: vertical; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; }
+
+  /* 开关样式 */
+  .tech-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+  .tech-switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #334155; transition: .4s; border-radius: 34px; }
+  .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+  input:checked + .slider { background-color: #38bdf8; }
+  input:checked + .slider:before { transform: translateX(24px); }
+
+  /* 按钮 */
+  .btn-group { margin-top: 30px; text-align: right; display: flex; justify-content: flex-end; gap: 15px; }
+  .tech-btn {
+    background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+    color: white;
+    border: none;
+    padding: 10px 30px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+    box-shadow: 0 5px 15px rgba(56, 189, 248, 0.3);
+  }
+  .tech-btn:hover {
+    box-shadow: 0 8px 25px rgba(56, 189, 248, 0.5);
+    transform: translateY(-2px);
+  }
+  .tech-btn-secondary {
+    background: transparent;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #94a3b8;
+    box-shadow: none;
+  }
+  .tech-btn-secondary:hover {
+    border-color: #fff;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<div class="tech-container">
+  <div class="tech-grid"></div>
+  <div class="radar-bg">
+    <div class="radar-circle"></div>
+    <div class="radar-circle"></div>
+    <div class="radar-circle"></div>
+  </div>
+
+  <div class="edit-card">
+    <div class="card-title">编辑爬虫</div>
+    <form method="post">
+      <div class="tech-form-row">
+        <label>名称</label>
+        <input name="name" class="tech-input" value="{{ row.name }}">
+      </div>
+      <div class="tech-form-row">
+        <label>Key (唯一标识)</label>
+        <input name="key" class="tech-input" value="{{ row.key }}">
+      </div>
+      <div class="tech-form-row" style="display:flex; align-items:center; justify-content:space-between;">
+        <label style="margin-bottom:0">启用状态</label>
+        <label class="tech-switch">
+          <input type="checkbox" name="enabled" {% if row.enabled %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="tech-form-row">
+        <label>配置JSON</label>
+        <textarea name="config_json" class="tech-input tech-textarea">{{ row.config_json }}</textarea>
+      </div>
+      <div class="btn-group">
+        <a href="{{ url_for('admin.crawlers') }}" class="tech-btn tech-btn-secondary">取消返回</a>
+        <button type="submit" class="tech-btn">保存修改</button>
+      </div>
+    </form>
+  </div>
 </div>
 {% endblock %}

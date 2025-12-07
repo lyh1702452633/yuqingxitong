@@ -7,6 +7,11 @@ from flask_login import LoginManager
 db = SQLAlchemy()
 login_manager = LoginManager()
 login_manager.login_view = 'auth.login'
+try:
+    from flask_socketio import SocketIO
+    socketio = SocketIO(async_mode='threading')
+except Exception:
+    socketio = None
 
 def create_app():
     base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -20,12 +25,19 @@ def create_app():
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['TEMPLATES_AUTO_RELOAD'] = True
     app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
+    # 天气API密钥 (OpenWeatherMap)
+    app.config['OWM_API_KEY'] = os.environ.get('OWM_API_KEY') or '4b348612391f7c85af0451f04066e99e'
 
     db.init_app(app)
     login_manager.init_app(app)
+    try:
+        if socketio:
+            socketio.init_app(app, cors_allowed_origins='*')
+    except Exception:
+        pass
 
     with app.app_context():
-        from .models import User, Role, SystemSetting, AiEngine, CrawlerSource
+        from .models import User, Role, SystemSetting, AiEngine, CrawlerSource, Report
         db.create_all()
 
         try:

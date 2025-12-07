@@ -1,19 +1,193 @@
-{% extends 'admin/base_admin.html' %}
+{% extends 'base_layout.html' %}
 
 {% block content %}
-<div class="layui-card">
-  <div class="layui-card-header">系统设置</div>
-  <div class="layui-card-body">
+<style>
+  /* 全局容器：深色科技背景 */
+  .tech-container {
+    position: relative;
+    width: 100%;
+    min-height: 85vh;
+    background: radial-gradient(circle at center, #1a2a4a 0%, #0f172a 100%);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px;
+    color: #fff;
+  }
+
+  /* 背景网格装饰 */
+  .tech-grid {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+      linear-gradient(rgba(0, 155, 255, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 155, 255, 0.1) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  /* 飞船图片背景 */
+  .spaceship-bg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 800px;
+    height: 600px;
+    /* 使用用户提供的飞船概念图，这里仅作示意，实际需要有效链接或本地资源。
+       由于无法直接引用外部图片（防盗链/失效），暂时继续使用之前的飞船/芯片绘制逻辑，或者直接用 CSS 绘制一个类似的飞船。
+       这里尝试用 CSS 绘制一个更接近图示的飞船轮廓。 */
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.15;
+  }
+  
+  /* 绘制飞船主体 */
+  .ship-body {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 120px; height: 400px;
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.1), rgba(56, 189, 248, 0.4));
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    border-radius: 50% 50% 10% 10%;
+    box-shadow: 0 0 30px rgba(56, 189, 248, 0.2);
+  }
+  /* 飞船双翼 */
+  .ship-wing-left {
+    position: absolute;
+    top: 60%; left: 50%;
+    transform: translate(-140%, -50%) rotate(-20deg);
+    width: 100px; height: 200px;
+    border-left: 2px solid rgba(56, 189, 248, 0.4);
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.2), transparent);
+    clip-path: polygon(0 0, 100% 20%, 100% 100%, 0 80%);
+  }
+  .ship-wing-right {
+    position: absolute;
+    top: 60%; left: 50%;
+    transform: translate(40%, -50%) rotate(20deg);
+    width: 100px; height: 200px;
+    border-right: 2px solid rgba(56, 189, 248, 0.4);
+    background: linear-gradient(-90deg, rgba(56, 189, 248, 0.2), transparent);
+    clip-path: polygon(0 20%, 100% 0, 100% 80%, 0 100%);
+  }
+  
+  /* 标题区域 */
+  .tech-header {
+    z-index: 10;
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeInDown 1s ease-out;
+  }
+  
+  .tech-title {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, #00d2ff 0%, #3a7bd5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+    margin-bottom: 8px;
+  }
+  
+  .tech-subtitle {
+    font-size: 14px;
+    color: #94a3b8;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* 内容面板 */
+  .tech-panel {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 800px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    padding: 40px 60px;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  /* 表单样式 */
+  .layui-form-label { color: #e2e8f0; width: 100px; padding-left: 0; text-align: left; font-weight: 500; }
+  .layui-input-block { margin-left: 100px; }
+  .layui-input {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    color: #fff;
+    border-radius: 4px;
+    transition: all 0.3s;
+  }
+  .layui-input:focus {
+    border-color: #00d2ff;
+    box-shadow: 0 0 10px rgba(0, 210, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+  .layui-input::-webkit-input-placeholder { color: #64748b; }
+
+  /* 按钮样式 */
+  .tech-btn {
+    background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(0, 210, 255, 0.3);
+    transition: all 0.3s;
+    width: 100%;
+    height: 42px;
+    line-height: 42px;
+    border-radius: 6px;
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+  .tech-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 210, 255, 0.5);
+    opacity: 0.9;
+  }
+
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<div class="tech-container">
+  <div class="tech-grid"></div>
+  
+  <!-- 飞船背景 -->
+  <div class="spaceship-bg">
+    <div class="ship-body"></div>
+    <div class="ship-wing-left"></div>
+    <div class="ship-wing-right"></div>
+  </div>
+  
+  <div class="tech-header">
+    <div class="tech-title">系统基础设置</div>
+    <div class="tech-subtitle">SYSTEM CONFIGURATION</div>
+  </div>
+  
+  <div class="tech-panel">
     <form class="layui-form" method="post">
-      <div class="layui-form-item">
+      <div class="layui-form-item" style="margin-bottom: 30px;">
         <label class="layui-form-label">应用名称</label>
         <div class="layui-input-block">
-          <input type="text" name="app_name" value="{{ app_name }}" required  lay-verify="required" placeholder="请输入应用名称" autocomplete="off" class="layui-input">
+          <input type="text" name="app_name" value="{{ app_name }}" required  lay-verify="required" placeholder="请输入系统名称，如：舆情分析平台" autocomplete="off" class="layui-input">
         </div>
       </div>
+      
       <div class="layui-form-item">
         <div class="layui-input-block">
-          <button class="layui-btn" lay-submit lay-filter="formDemo">保存设置</button>
+          <button class="layui-btn tech-btn" lay-submit lay-filter="formDemo">
+            <i class="layui-icon layui-icon-release"></i> 保存设置
+          </button>
         </div>
       </div>
     </form>

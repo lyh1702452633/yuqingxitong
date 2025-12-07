@@ -1,0 +1,51 @@
+{% extends 'base_layout.html' %}
+
+{% block content %}
+<div class="layui-card">
+  <div class="layui-card-header">修改用户</div>
+  <div class="layui-card-body">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div style="color:#FF5722;margin-bottom:10px;">{{ messages[0] }}</div>
+      {% endif %}
+    {% endwith %}
+    <form class="layui-form" action="{{ url_for('admin.edit_user', id=user.id) }}" method="post">
+      <div class="layui-form-item">
+        <label class="layui-form-label">用户名</label>
+        <div class="layui-input-inline">
+          <input type="text" name="username" required lay-verify="required" value="{{ user.username }}" class="layui-input">
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">密码</label>
+        <div class="layui-input-inline">
+          <input type="password" name="password" placeholder="留空表示不修改" class="layui-input">
+        </div>
+        <div class="layui-form-mid layui-word-aux">不修改则留空</div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">角色</label>
+        <div class="layui-input-inline">
+          <select name="role_id" lay-verify="required">
+            {% for role in roles %}
+            <option value="{{ role.id }}" {% if user.role and user.role.id == role.id %}selected{% endif %}>{{ role.description }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <div class="layui-input-block">
+          <button class="layui-btn" lay-submit>保存</button>
+          <a href="{{ url_for('admin.users') }}" class="layui-btn layui-btn-primary">返回</a>
+        </div>
+      </div>
+    </form>
+  </div>
+ </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+layui.use('form', function(){ var form = layui.form; form.render(); });
+</script>
+{% endblock %}

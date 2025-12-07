@@ -1,117 +1,382 @@
 {% extends 'base_layout.html' %}
 {% block content %}
 <style>
-  .content-wrapper{max-width:100%;margin:0;padding:0 16px}
-  .form-vert{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-  .form-row{width:100%}
-  .headers-area{font-family: monospace; white-space: pre-wrap; word-break: normal; overflow-wrap: break-word; line-height: 1.6; width:420px}
-  .rules-table{width:100%;table-layout:fixed}
-  .rules-table th,.rules-table td{text-align:left;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Microsoft YaHei",sans-serif;font-size:13px;line-height:1.6}
-  .rules-table code{font-family:SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:12px;background:#f7f7f8;border-radius:4px;padding:2px 4px}
+  /* 全局容器：深色科技背景 */
+  .tech-container {
+    position: relative;
+    width: 100%;
+    min-height: 85vh;
+    background: radial-gradient(circle at center, #0b1120 0%, #0f172a 100%);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px;
+    color: #fff;
+  }
+
+  /* 背景网格装饰 */
+  .tech-grid {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+      linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  /* 动态流星背景 */
+  .meteor-bg {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .meteor {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 300px; height: 1px;
+    background: linear-gradient(90deg, rgba(56,189,248,0), rgba(56,189,248,1));
+    transform: rotate(-45deg);
+    animation: meteorFly 6s linear infinite;
+    opacity: 0;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+  }
+  .meteor:nth-child(1) { top: 20%; left: 80%; animation-delay: 0s; }
+  .meteor:nth-child(2) { top: 60%; left: 20%; animation-delay: 2s; }
+  .meteor:nth-child(3) { top: 10%; left: 40%; animation-delay: 4s; }
+  
+  @keyframes meteorFly {
+    0% { opacity: 0; transform: translate(-500px, -500px) rotate(-45deg); }
+    10% { opacity: 1; }
+    20% { opacity: 0; transform: translate(500px, 500px) rotate(-45deg); }
+    100% { opacity: 0; transform: translate(500px, 500px) rotate(-45deg); }
+  }
+
+  /* 标题区域 */
+  .tech-header {
+    z-index: 10;
+    text-align: center;
+    margin-bottom: 30px;
+    animation: fadeInDown 1s ease-out;
+  }
+  
+  .tech-title {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+    margin-bottom: 8px;
+  }
+  
+  .tech-subtitle {
+    font-size: 14px;
+    color: #94a3b8;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* 顶部操作栏 */
+  .action-bar {
+    width: 100%; max-width: 1200px; 
+    display: flex; justify-content: flex-end; 
+    margin-bottom: 20px; z-index: 10;
+    animation: fadeIn 1s ease-out;
+  }
+
+  /* 表格容器 */
+  .table-container {
+    width: 100%;
+    max-width: 1200px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    padding: 0;
+    overflow: hidden;
+    z-index: 10;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  /* 科技风表格 */
+  .tech-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #cbd5e1;
+  }
+  .tech-table th {
+    background: rgba(56, 189, 248, 0.1);
+    text-align: left;
+    padding: 15px;
+    font-size: 14px;
+    color: #38bdf8;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+  }
+  .tech-table td {
+    padding: 15px;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+  }
+  .tech-table tr:last-child td { border-bottom: none; }
+  .tech-table tr:hover {
+    background: rgba(56, 189, 248, 0.05);
+  }
+
+  /* 代码块样式 */
+  .tech-code {
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-size: 12px;
+    color: #a5b4fc;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(165, 180, 252, 0.2);
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  /* 按钮样式 */
+  .tech-btn {
+    background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+    color: white;
+    border: none;
+    padding: 0 20px;
+    height: 38px;
+    line-height: 38px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+  .tech-btn:hover {
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
+    transform: translateY(-2px);
+    color: white;
+  }
+  .tech-btn-sm {
+    padding: 0 10px;
+    height: 24px;
+    line-height: 24px;
+    font-size: 12px;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: #38bdf8;
+    box-shadow: none;
+    margin-left: 5px;
+  }
+  .tech-btn-sm:hover {
+    background: rgba(56, 189, 248, 0.2);
+    color: #fff;
+  }
+  .tech-btn-danger {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+  }
+  .tech-btn-danger:hover {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fff;
+  }
+  
+  .tech-link-btn {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .tech-link-primary { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+  .tech-link-primary:hover { background: rgba(56, 189, 248, 0.3); color: #fff; }
+  .tech-link-danger { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); margin-left: 8px; }
+  .tech-link-danger:hover { background: rgba(239, 68, 68, 0.3); color: #fff; }
+
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 </style>
-<div class="content-wrapper">
-  <h2>采集规则库</h2>
-  <div style="margin:15px 0; text-align:right;">
-    <button id="addRuleBtn" class="layui-btn layui-bg-blue">添加规则</button>
+
+<div class="tech-container">
+  <div class="tech-grid"></div>
+  <div class="meteor-bg">
+    <div class="meteor"></div>
+    <div class="meteor"></div>
+    <div class="meteor"></div>
   </div>
 
-  <table class="layui-table rules-table">
-    <thead>
-      <tr>
-        <th>站点名称</th>
-        <th>ID</th>
-        <th>站点</th>
-        <th>标题XPath</th>
-        <th>内容XPath</th>
-        <th>Headers</th>
-        <th>创建时间</th>
-        <th style="width:160px">操作</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for r in rules %}
-      <tr>
-        <td>{{ r.site_name }}</td>
-        <td>{{ r.id }}</td>
-        <td>{{ r.site }}</td>
-        <td>
-          <code style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:240px; display:inline-block; vertical-align:middle;">{{ (r.title_xpath or '')|truncate(10, True, '') }}</code>
-          {% if r.title_xpath %}
-          <a href="javascript:;" class="layui-btn layui-btn-xs" data-text="{{ r.title_xpath | e }}" onclick="showText(this, '完整 标题XPath')">展开</a>
-          {% endif %}
-        </td>
-        <td>
-          <code style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:240px; display:inline-block; vertical-align:middle;">{{ (r.content_xpath or '')|truncate(10, True, '') }}</code>
-          {% if r.content_xpath %}
-          <a href="javascript:;" class="layui-btn layui-btn-xs" data-text="{{ r.content_xpath | e }}" onclick="showText(this, '完整 内容XPath')">展开</a>
-          {% endif %}
-        </td>
-        <td>
-          <code style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:240px; display:inline-block; vertical-align:middle;">{{ (r.headers_json or '')[:10] }}</code>
-          {% if r.headers_json %}
-          <a href="javascript:;" class="layui-btn layui-btn-xs" data-headers="{{ r.headers_json | e }}" onclick="showHeaders(this)">展开</a>
-          {% endif %}
-        </td>
-        <td>{{ r.created_at }}</td>
-        <td>
-          <a href="{{ url_for('admin.edit_rule', id=r.id) }}" class="layui-btn layui-bg-green layui-btn-xs">编辑</a>
-          <a href="{{ url_for('admin.delete_rule', id=r.id) }}" class="layui-btn layui-btn-danger layui-btn-xs" onclick="return confirm('确定删除该规则？')">删除</a>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="tech-header">
+    <div class="tech-title">采集规则库</div>
+    <div class="tech-subtitle">CRAWLER RULES & CONFIGURATION DATABASE</div>
+  </div>
+  
+  {% if current_user.is_admin %}
+  <div class="action-bar">
+    <button id="addRuleBtn" class="tech-btn">
+      <i class="layui-icon layui-icon-add-1" style="margin-right:5px;"></i> 添加规则
+    </button>
+  </div>
+  {% endif %}
+
+  <div class="table-container">
+    <table class="tech-table">
+      <thead>
+        <tr>
+          <th>站点名称</th>
+          <th>ID</th>
+          <th>站点域名</th>
+          <th>标题XPath</th>
+          <th>内容XPath</th>
+          <th>Headers</th>
+          <th>创建时间</th>
+          <th style="width:160px">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rules %}
+        <tr>
+          <td><span style="color:#e2e8f0; font-weight:500;">{{ r.site_name }}</span></td>
+          <td style="font-family:monospace; color:#94a3b8;">{{ r.id }}</td>
+          <td style="color:#38bdf8;">{{ r.site }}</td>
+          <td>
+            <div class="tech-code">{{ (r.title_xpath or '') }}</div>
+            {% if r.title_xpath %}
+            <a href="javascript:;" class="tech-btn-sm" data-text="{{ r.title_xpath | e }}" onclick="showText(this, '完整 标题XPath')">展开</a>
+            {% endif %}
+          </td>
+          <td>
+            <div class="tech-code">{{ (r.content_xpath or '') }}</div>
+            {% if r.content_xpath %}
+            <a href="javascript:;" class="tech-btn-sm" data-text="{{ r.content_xpath | e }}" onclick="showText(this, '完整 内容XPath')">展开</a>
+            {% endif %}
+          </td>
+          <td>
+            <div class="tech-code">{{ (r.headers_json or '') }}</div>
+            {% if r.headers_json %}
+            <a href="javascript:;" class="tech-btn-sm" data-headers="{{ r.headers_json | e }}" onclick="showHeaders(this)">展开</a>
+            {% endif %}
+          </td>
+          <td style="color:#94a3b8; font-size:12px;">{{ r.created_at }}</td>
+          <td>
+            {% if current_user.is_admin %}
+            <a href="{{ url_for('admin.edit_rule', id=r.id) }}" class="tech-link-primary">编辑</a>
+            <a href="{{ url_for('admin.delete_rule', id=r.id) }}" class="tech-link-danger" onclick="return confirm('确定删除该规则？')">删除</a>
+            {% else %}
+            <span style="color:#64748b">只读</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
 layui.use(['layer','form'], function(){
-  var layer = layui.layer; var form = layui.form; form.render();
+  var layer = layui.layer; var form = layui.form; 
+  
+  // 注入弹窗样式
+  var style = document.createElement('style');
+  style.innerHTML = `
+    .tech-layer-content { background: #0f172a; color: #e2e8f0; padding: 20px; }
+    .tech-form-row { margin-bottom: 15px; }
+    .tech-form-row label { display: block; margin-bottom: 8px; color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+    .tech-input { width: 100%; background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(56, 189, 248, 0.3); color: #fff; padding: 10px; border-radius: 4px; box-sizing: border-box; }
+    .tech-input:focus { border-color: #38bdf8; outline: none; box-shadow: 0 0 8px rgba(56, 189, 248, 0.3); }
+    .tech-textarea { min-height: 100px; resize: vertical; font-family: monospace; }
+  `;
+  document.head.appendChild(style);
+
   window.showHeaders = function(el){
     var full = el.getAttribute('data-headers') || '';
     function esc(s){ return s.replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
-    layer.open({ title: '完整 Headers', area: ['720px','480px'], content: '<pre style="white-space:pre-wrap;word-break:break-word;line-height:1.6">'+ esc(full) +'</pre>' });
+    layer.open({ 
+      title: '完整 Headers', 
+      area: ['720px','480px'], 
+      skin: 'layui-layer-molv',
+      content: '<div style="padding:20px; background:#0f172a; color:#a5b4fc; height:100%; box-sizing:border-box;"><pre style="white-space:pre-wrap;word-break:break-word;line-height:1.6; font-family:monospace;">'+ esc(full) +'</pre></div>' 
+    });
   };
+  
   window.showText = function(el, title){
     var full = el.getAttribute('data-text') || '';
     function esc(s){ return s.replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
-    layer.open({ title: title, area: ['720px','480px'], content: '<pre style="white-space:pre-wrap;word-break:break-word;line-height:1.6">'+ esc(full) +'</pre>' });
+    layer.open({ 
+      title: title, 
+      area: ['720px','480px'], 
+      skin: 'layui-layer-molv',
+      content: '<div style="padding:20px; background:#0f172a; color:#a5b4fc; height:100%; box-sizing:border-box;"><pre style="white-space:pre-wrap;word-break:break-word;line-height:1.6; font-family:monospace;">'+ esc(full) +'</pre></div>' 
+    });
   };
+  
   var tpl = ''+
-    '<form id="ruleAddForm" class="layui-form" style="padding:15px;">'+
-    '  <div class="form-vert">'+
-    '    <div class="form-row"><label>站点名称</label><input type="text" name="site_name" placeholder="站点名称，如 新华网" class="layui-input"></div>'+
-    '    <div class="form-row"><label>站点域名</label><input type="text" name="site" required lay-verify="required" placeholder="如 example.com" class="layui-input"></div>'+
-    '    <div class="form-row"><label>标题XPath</label><input type="text" name="title_xpath" placeholder="可选" class="layui-input"></div>'+
-    '    <div class="form-row"><label>详细内容XPath</label><input type="text" name="content_xpath" placeholder="可选" class="layui-input"></div>'+
-    '    <div class="form-row"><label>Request Headers（JSON）</label><textarea name="headers_json" placeholder="可选" class="layui-textarea headers-area" rows="4"></textarea></div>'+
+    '<div class="tech-layer-content">'+
+    '<form id="ruleAddForm">'+
+    '  <div class="tech-form-row"><label>站点名称</label><input type="text" name="site_name" placeholder="站点名称，如 新华网" class="tech-input"></div>'+
+    '  <div class="tech-form-row"><label>站点域名</label><input type="text" name="site" required placeholder="如 example.com" class="tech-input"></div>'+
+    '  <div class="tech-form-row"><label>标题XPath</label><input type="text" name="title_xpath" placeholder="可选" class="tech-input"></div>'+
+    '  <div class="tech-form-row"><label>详细内容XPath</label><input type="text" name="content_xpath" placeholder="可选" class="tech-input"></div>'+
+    '  <div class="tech-form-row"><label>Request Headers（JSON）</label><textarea name="headers_json" placeholder="可选" class="tech-input tech-textarea"></textarea></div>'+
+    '  <div style="margin-top:20px; text-align:right;">'+
+    '    <button type="button" id="submitRuleBtn" class="tech-btn" style="margin-right:10px;">保存</button>'+
+    '    <button type="button" class="tech-btn tech-btn-danger" onclick="layer.closeAll()">取消</button>'+
     '  </div>'+
-    '  <div style="margin-top:10px; text-align:right;">'+
-    '    <button type="button" id="submitRuleBtn" class="layui-btn layui-bg-blue">保存</button>'+
-    '    <button type="button" class="layui-btn layui-btn-primary" onclick="layer.closeAll()">取消</button>'+
-    '  </div>'+
-    '</form>';
-  document.getElementById('addRuleBtn').addEventListener('click', function(){
-    layer.open({ title: '添加规则', area: ['720px','540px'], content: tpl });
-    setTimeout(function(){ form.render(); }, 50);
-    setTimeout(function(){
-      var btn = document.getElementById('submitRuleBtn');
-      if(btn){ btn.addEventListener('click', function(){
-        var f = document.getElementById('ruleAddForm');
-        var site_name = f.site_name.value.trim();
-        var site = f.site.value.trim();
-        var title_xpath = f.title_xpath.value.trim();
-        var content_xpath = f.content_xpath.value.trim();
-        var headers_json = f.headers_json.value.trim();
-        if(!site){ layui.layer.msg('站点不能为空'); return; }
-        var body = new URLSearchParams({site_name: site_name, site: site, title_xpath: title_xpath, content_xpath: content_xpath, headers_json: headers_json});
-        fetch("{{ url_for('admin.add_rule') }}", { method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'}, body: body.toString() })
-          .then(function(r){ return r.text(); })
-          .then(function(){ layer.closeAll(); location.reload(); });
-      }); }
-    }, 100);
-  });
+    '</form>'+
+    '</div>';
+    
+  var btn = document.getElementById('addRuleBtn');
+  if(btn){
+    btn.addEventListener('click', function(){
+      layer.open({ 
+        type: 1,
+        title: false, // 自定义标题栏或隐藏
+        area: ['720px','600px'], 
+        closeBtn: 0,
+        shadeClose: true,
+        content: tpl,
+        success: function(){
+           // 绑定事件
+           document.getElementById('submitRuleBtn').addEventListener('click', function(){
+              var f = document.getElementById('ruleAddForm');
+              var site_name = f.site_name.value.trim();
+              var site = f.site.value.trim();
+              var title_xpath = f.title_xpath.value.trim();
+              var content_xpath = f.content_xpath.value.trim();
+              var headers_json = f.headers_json.value.trim();
+              
+              if(!site){ layer.msg('站点不能为空'); return; }
+              
+              var body = new URLSearchParams({site_name: site_name, site: site, title_xpath: title_xpath, content_xpath: content_xpath, headers_json: headers_json});
+              fetch("{{ url_for('admin.add_rule') }}", { method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'}, body: body.toString() })
+                .then(function(r){ return r.text(); })
+                .then(function(){ layer.closeAll(); location.reload(); });
+           });
+        }
+      });
+    });
+  }
 });
 </script>
 {% endblock %}

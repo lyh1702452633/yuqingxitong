@@ -89,3 +89,16 @@ class CrawlerSource(db.Model):
     enabled = db.Column(db.Boolean, default=True)
     config_json = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+class Report(db.Model):
+    __tablename__ = 'reports'
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(200), nullable=False)
+    content = db.Column(db.Text, nullable=False)
+    industry = db.Column(db.String(50), nullable=False)
+    status = db.Column(db.String(20), default='completed')
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    pdf_path = db.Column(db.String(500))
+    ai_model_used = db.Column(db.String(100))
+    keywords = db.Column(db.String(500))

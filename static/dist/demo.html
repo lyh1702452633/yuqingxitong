@@ -3,40 +3,43 @@
   <head>
     <meta charset="utf-8" />
     <title>ECharts</title>
-    <!-- 引入刚刚下载的 ECharts 文件 -->
-   <script src="https://cdn.jsdelivr.net/npm/echarts@6.0.0/dist/echarts.min.js"></script>
+    <script src="/static/vendor/echarts.min.js"></script>
+    <script src="/static/vendor/echarts-gl.min.js"></script>
   </head>
-  <body>
-    <!-- 为 ECharts 准备一个定义了宽高的 DOM -->
-    <div id="main" style="width: 600px;height:400px;"></div>
+  <body style="margin:0;">
+    <div id="main" style="width: 100vw; height: 100vh;"></div>
     <script type="text/javascript">
-      // 基于准备好的dom，初始化echarts实例
       var myChart = echarts.init(document.getElementById('main'));
-
-      // 指定图表的配置项和数据
-      var option = {
-        title: {
-          text: 'ECharts 入门示例'
-        },
-        tooltip: {},
-        legend: {
-          data: ['销量']
-        },
-        xAxis: {
-          data: ['衬衫', '羊毛衫', '雪纺衫', '裤子', '高跟鞋', '袜子']
-        },
-        yAxis: {},
-        series: [
-          {
-            name: '销量',
-            type: 'pie',
-            data: [5, 20, 36, 10, 10, 20]
+      try {
+        var ROOT_PATH = 'https://echarts.apache.org/examples';
+        var option = {
+          backgroundColor: '#000',
+          globe: {
+            baseTexture: ROOT_PATH + '/data-gl/asset/world.topo.bathy.200401.jpg',
+            heightTexture: ROOT_PATH + '/data-gl/asset/world.topo.bathy.200401.jpg',
+            displacementScale: 0.04,
+            shading: 'realistic',
+            environment: ROOT_PATH + '/data-gl/asset/starfield.jpg',
+            realisticMaterial: { roughness: 0.9 },
+            postEffect: { enable: true },
+            light: {
+              main: { intensity: 5, shadow: true },
+              ambientCubemap: { texture: ROOT_PATH + '/data-gl/asset/pisa.hdr', diffuseIntensity: 0.2 }
+            },
+            viewControl: { autoRotate: true, autoRotateSpeed: 5 }
           }
-        ]
-      };
-
-      // 使用刚指定的配置项和数据显示图表。
-      myChart.setOption(option);
+        };
+        myChart.setOption(option);
+      } catch(e) {
+        var opt2d = {
+          backgroundColor: '#0b1120',
+          grid: { top: 40, right: 20, bottom: 30, left: 40, containLabel: true },
+          xAxis: { type: 'category', data: ['A','B','C','D','E','F'], axisLabel: { color: '#94a3b8' } },
+          yAxis: { type: 'value', splitLine: { lineStyle: { color: '#334155' } }, axisLabel: { color: '#94a3b8' } },
+          series: [{ type: 'bar', data: [12, 20, 18, 32, 25, 30], itemStyle: { color: '#38bdf8', borderRadius: [6,6,0,0] } }]
+        };
+        myChart.setOption(opt2d);
+      }
     </script>
   </body>
 </html>

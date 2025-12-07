@@ -1,45 +1,286 @@
 {% extends 'base_layout.html' %}
 {% block content %}
 <style>
-  .content-wrapper{max-width:100%;margin:0;padding:0 16px}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  .engine-card{position:relative;background:linear-gradient(135deg,#0f172a,#1e293b);border:1px solid #2B384B;color:#fff;border-radius:8px;overflow:hidden}
-  .engine-header{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;background:rgba(0,155,255,0.08)}
-  .engine-title{font-size:14px;font-weight:600}
-  .engine-body{padding:14px 16px;color:#d1d5db}
-  .engine-meta{font-size:12px;line-height:1.8}
-  .engine-actions{display:flex;gap:8px;padding:12px 16px;border-top:1px dashed #334155}
-  .engine-actions .layui-btn-xs{height:26px;line-height:26px}
-  .toolbar{display:flex;justify-content:flex-end;margin:12px 0}
-  .key-mask{font-family:monospace;color:#9CA3AF}
-  @media(max-width:1200px){.grid{grid-template-columns:repeat(2,1fr)}}
-  @media(max-width:768px){.grid{grid-template-columns:1fr}}
-  .badge{display:inline-block;background:#009BFF;color:#fff;font-size:11px;border-radius:3px;padding:2px 6px;margin-left:8px}
+  /* 全局容器：深色科技背景 */
+  .tech-container {
+    position: relative;
+    width: 100%;
+    min-height: 85vh;
+    background: radial-gradient(circle at center, #0b1120 0%, #0f172a 100%);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px;
+    color: #fff;
+  }
+
+  /* 背景网格装饰 */
+  .tech-grid {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+      linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  /* 神经网络/芯片背景特效 */
+  .neural-bg {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .neural-node {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: #38bdf8;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #38bdf8;
+    animation: nodePulse 4s infinite ease-in-out;
+  }
+  .neural-line {
+    position: absolute;
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.3), transparent);
+    height: 1px;
+    transform-origin: left center;
+    animation: lineFlow 4s infinite linear;
+  }
+  
+  @keyframes nodePulse { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.5); opacity: 1; } }
+  @keyframes lineFlow { 0% { opacity: 0; width: 0; } 50% { opacity: 1; width: 200px; } 100% { opacity: 0; width: 0; transform: translateX(200px); } }
+
+  /* 标题区域 */
+  .tech-header {
+    z-index: 10;
+    text-align: center;
+    margin-bottom: 30px;
+    animation: fadeInDown 1s ease-out;
+  }
+  
+  .tech-title {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+    margin-bottom: 8px;
+  }
+  
+  .tech-subtitle {
+    font-size: 14px;
+    color: #94a3b8;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* 顶部操作栏 */
+  .action-bar {
+    width: 100%; max-width: 1200px; 
+    display: flex; justify-content: flex-end; 
+    margin-bottom: 30px; z-index: 10;
+    animation: fadeIn 1s ease-out;
+  }
+
+  /* 引擎网格 */
+  .engine-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 25px;
+    width: 100%;
+    max-width: 1200px;
+    z-index: 10;
+  }
+
+  /* 引擎卡片 */
+  .engine-card {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .engine-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    border-color: rgba(56, 189, 248, 0.5);
+  }
+  
+  .card-chip-icon {
+    position: absolute;
+    top: 15px; right: 15px;
+    font-size: 24px;
+    color: rgba(56, 189, 248, 0.2);
+    transition: all 0.3s;
+  }
+  .engine-card:hover .card-chip-icon { color: rgba(56, 189, 248, 0.6); transform: rotate(90deg); }
+
+  .card-header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .provider-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(129, 140, 248, 0.1));
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; color: #38bdf8; font-size: 18px;
+  }
+  .card-title-text { font-size: 16px; font-weight: 600; color: #e2e8f0; }
+  .model-badge {
+    font-size: 10px; padding: 2px 6px; border-radius: 4px;
+    background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3);
+    margin-top: 4px; display: inline-block;
+  }
+
+  .card-body { padding: 20px; flex: 1; font-size: 13px; color: #94a3b8; }
+  .info-row { display: flex; margin-bottom: 8px; gap: 10px; }
+  .info-label { color: #64748b; min-width: 60px; }
+  .info-val { color: #cbd5e1; font-family: 'JetBrains Mono', monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .key-mask { color: #64748b; letter-spacing: 2px; }
+
+  .card-actions {
+    padding: 15px 20px;
+    background: rgba(15, 23, 42, 0.4);
+    border-top: 1px solid rgba(56, 189, 248, 0.1);
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  /* 按钮样式 */
+  .tech-btn {
+    background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+    color: white;
+    border: none;
+    padding: 0 20px;
+    height: 38px;
+    line-height: 38px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+  .tech-btn:hover { box-shadow: 0 0 20px rgba(56, 189, 248, 0.6); transform: translateY(-2px); color: white; }
+  
+  .tech-btn-sm {
+    padding: 0 12px;
+    height: 28px;
+    line-height: 26px;
+    font-size: 12px;
+    border-radius: 4px;
+    background: transparent;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: #38bdf8;
+    box-shadow: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .tech-btn-sm:hover { background: rgba(56, 189, 248, 0.15); color: #fff; border-color: #38bdf8; }
+  
+  .tech-btn-test { border-color: #f59e0b; color: #f59e0b; }
+  .tech-btn-test:hover { background: rgba(245, 158, 11, 0.15); color: #fff; border-color: #f59e0b; }
+  
+  .tech-btn-edit { border-color: #10b981; color: #10b981; }
+  .tech-btn-edit:hover { background: rgba(16, 185, 129, 0.15); color: #fff; border-color: #10b981; }
+  
+  .tech-btn-del { border-color: #ef4444; color: #ef4444; }
+  .tech-btn-del:hover { background: rgba(239, 68, 68, 0.15); color: #fff; border-color: #ef4444; }
+
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 </style>
 
-<div class="content-wrapper">
-  <h2>AI引擎管理</h2>
-  <div class="toolbar">
-    <button id="addBtn" class="layui-btn layui-bg-blue">新增引擎</button>
+<div class="tech-container">
+  <div class="tech-grid"></div>
+  <div class="neural-bg" id="neuralBg">
+    <!-- JS将动态生成节点 -->
   </div>
 
-  <div class="grid">
+  <div class="tech-header">
+    <div class="tech-title">AI 引擎管理</div>
+    <div class="tech-subtitle">ARTIFICIAL INTELLIGENCE ENGINE CONFIGURATION</div>
+  </div>
+  
+  {% if current_user.is_admin %}
+  <div class="action-bar">
+    <button id="addBtn" class="tech-btn">
+      <i class="layui-icon layui-icon-add-1" style="margin-right:5px;"></i> 新增引擎
+    </button>
+  </div>
+  {% endif %}
+
+  <div class="engine-grid">
     {% for e in engines %}
     <div class="engine-card">
-      <div class="engine-header">
-        <div class="engine-title">{{ e.provider or '未命名服务商' }}<span class="badge">{{ e.model_name or '未设置模型' }}</span></div>
-        <div style="font-size:12px;color:#93c5fd">ID: {{ e.id }}</div>
+      <i class="layui-icon layui-icon-component card-chip-icon"></i>
+      <div class="card-header">
+        <div class="provider-icon">{{ (e.provider or 'AI')[0] | upper }}</div>
+        <div>
+          <div class="card-title-text">{{ e.provider or 'Unknown Provider' }}</div>
+          <div class="model-badge">{{ e.model_name or 'No Model' }}</div>
+        </div>
       </div>
-      <div class="engine-body">
-        <div class="engine-meta">API地址：<code style="color:#93c5fd">{{ e.api_base }}</code></div>
-        <div class="engine-meta">API密钥：<span class="key-mask">{{ mask_key(e.api_key) }}</span></div>
-        <div class="engine-meta">创建时间：{{ e.created_at }}</div>
+      <div class="card-body">
+        <div class="info-row">
+          <span class="info-label">ID</span>
+          <span class="info-val">#{{ e.id }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">API</span>
+          <span class="info-val" title="{{ e.api_base }}">{{ e.api_base }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">KEY</span>
+          <span class="info-val key-mask">{{ mask_key(e.api_key) }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">DATE</span>
+          <span class="info-val">{{ e.created_at }}</span>
+        </div>
       </div>
-      <div class="engine-actions">
-        <a href="{{ url_for('admin.ai_engines_edit', id=e.id) }}" class="layui-btn layui-bg-green layui-btn-xs">编辑</a>
-        <a href="{{ url_for('admin.ai_engines_delete', id=e.id) }}" class="layui-btn layui-btn-danger layui-btn-xs" onclick="return confirm('确定删除该引擎？')">删除</a>
-        <button class="layui-btn layui-btn-primary layui-btn-xs" onclick="testEngine({{ e.id }})">测试</button>
-        <button class="layui-btn layui-bg-orange layui-btn-xs" onclick="setDefault({{ e.id }}, '{{ e.api_base | e }}', '{{ e.api_key | e }}', '{{ e.model_name | e }}')">设为默认</button>
+      <div class="card-actions">
+        {% if current_user.is_admin %}
+        <button class="tech-btn-sm" onclick="setDefault({{ e.id }}, '{{ e.api_base | e }}', '{{ e.api_key | e }}', '{{ e.model_name | e }}')">
+          <i class="layui-icon layui-icon-praise" style="margin-right:4px;"></i> 设为默认
+        </button>
+        <button class="tech-btn-sm tech-btn-test" onclick="testEngine({{ e.id }})">
+          <i class="layui-icon layui-icon-engine" style="margin-right:4px;"></i> 测试
+        </button>
+        <a href="{{ url_for('admin.ai_engines_edit', id=e.id) }}" class="tech-btn-sm tech-btn-edit">
+          <i class="layui-icon layui-icon-edit"></i>
+        </a>
+        <a href="{{ url_for('admin.ai_engines_delete', id=e.id) }}" class="tech-btn-sm tech-btn-del" onclick="return confirm('确定删除该引擎？')">
+          <i class="layui-icon layui-icon-delete"></i>
+        </a>
+        {% else %}
+        <span style="color:#64748b; font-size: 12px;">只读权限</span>
+        {% endif %}
       </div>
     </div>
     {% endfor %}
@@ -49,41 +290,103 @@
 
 {% block scripts %}
 <script>
+// 动态生成神经网络背景
+(function(){
+  var bg = document.getElementById('neuralBg');
+  for(var i=0; i<15; i++){
+    var node = document.createElement('div');
+    node.className = 'neural-node';
+    node.style.left = Math.random() * 100 + '%';
+    node.style.top = Math.random() * 100 + '%';
+    node.style.animationDelay = (Math.random() * 4) + 's';
+    bg.appendChild(node);
+    
+    if(i % 2 === 0){
+      var line = document.createElement('div');
+      line.className = 'neural-line';
+      line.style.left = node.style.left;
+      line.style.top = node.style.top;
+      line.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+      line.style.animationDelay = (Math.random() * 4) + 's';
+      bg.appendChild(line);
+    }
+  }
+})();
+
 layui.use(['layer','form'], function(){
   var layer = layui.layer;
   var form = layui.form;
+  
+  // 注入弹窗样式
+  var style = document.createElement('style');
+  style.innerHTML = `
+    .tech-layer-content { background: #0f172a; color: #e2e8f0; padding: 20px; }
+    .tech-form-row { margin-bottom: 15px; }
+    .tech-form-row label { display: block; margin-bottom: 8px; color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+    .tech-input { width: 100%; background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(56, 189, 248, 0.3); color: #fff; padding: 10px; border-radius: 4px; box-sizing: border-box; }
+    .tech-input:focus { border-color: #38bdf8; outline: none; box-shadow: 0 0 8px rgba(56, 189, 248, 0.3); }
+    .tech-textarea { min-height: 100px; resize: vertical; font-family: monospace; }
+  `;
+  document.head.appendChild(style);
+
   function openAdd(){
     var tpl = ''+
-      '<form id="engForm" class="layui-form" style="padding:10px 16px">'+
-      '  <div class="layui-form-item"><label class="layui-form-label">服务商</label><div class="layui-input-block"><input name="provider" class="layui-input" placeholder="如：OpenAI、Silicon、Alibaba"></div></div>'+
-      '  <div class="layui-form-item"><label class="layui-form-label">API地址</label><div class="layui-input-block"><input name="api_base" class="layui-input" placeholder="如：https://api.openai.com/v1" required></div></div>'+
-      '  <div class="layui-form-item"><label class="layui-form-label">API密钥</label><div class="layui-input-block"><input name="api_key" class="layui-input" placeholder="以Bearer密钥形式"></div></div>'+
-      '  <div class="layui-form-item"><label class="layui-form-label">模型名称</label><div class="layui-input-block"><input name="model_name" class="layui-input" placeholder="如：gpt-4o-mini"></div></div>'+
-      '  <div class="layui-form-item"><label class="layui-form-label">人设</label><div class="layui-input-block"><textarea name="persona" class="layui-textarea" placeholder="输入AI人设描述"></textarea></div></div>'+
-      '  <div style="text-align:right; margin-top:10px">'+
-      '    <button type="button" id="saveBtn" class="layui-btn layui-bg-blue">保存</button>'+ 
-      '    <button type="button" class="layui-btn layui-btn-primary" onclick="layer.closeAll()">取消</button>'+ 
+      '<div class="tech-layer-content">'+
+      '<form id="engForm">'+
+      '  <div class="tech-form-row"><label>服务商</label><input name="provider" class="tech-input" placeholder="如：OpenAI、Silicon、Alibaba"></div>'+
+      '  <div class="tech-form-row"><label>API地址</label><input name="api_base" class="tech-input" placeholder="如：https://api.openai.com/v1" required></div>'+
+      '  <div class="tech-form-row"><label>API密钥</label><input name="api_key" class="tech-input" placeholder="以Bearer密钥形式"></div>'+
+      '  <div class="tech-form-row"><label>模型名称</label><input name="model_name" class="tech-input" placeholder="如：gpt-4o-mini"></div>'+
+      '  <div class="tech-form-row"><label>人设 (System Prompt)</label><textarea name="persona" class="tech-input tech-textarea" placeholder="输入AI人设描述"></textarea></div>'+
+      '  <div style="text-align:right; margin-top:20px">'+
+      '    <button type="button" id="saveBtn" class="tech-btn" style="margin-right:10px">保存</button>'+ 
+      '    <button type="button" class="tech-btn tech-btn-del" onclick="layer.closeAll()" style="background:transparent;">取消</button>'+ 
       '  </div>'+ 
-      '</form>';
-    layer.open({title:'新增AI引擎', area:['720px','560px'], content: tpl});
-    setTimeout(function(){ form.render(); var btn=document.getElementById('saveBtn'); if(btn){ btn.addEventListener('click', function(){
-      var f=document.getElementById('engForm');
-      var body=new URLSearchParams({provider: f.provider.value.trim(), api_base: f.api_base.value.trim(), api_key: f.api_key.value.trim(), model_name: f.model_name.value.trim(), persona: f.persona.value.trim()});
-      if(!f.api_base.value.trim()){ layer.msg('API地址不能为空'); return; }
-      fetch("{{ url_for('admin.ai_engines_add') }}", {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: body.toString()})
-        .then(function(){ layer.closeAll(); location.reload(); });
-    }); } }, 50);
+      '</form>'+
+      '</div>';
+    
+    layer.open({
+      type: 1,
+      title: false,
+      area: ['720px','620px'], 
+      closeBtn: 0,
+      shadeClose: true,
+      content: tpl,
+      success: function(){
+         document.getElementById('saveBtn').addEventListener('click', function(){
+            var f=document.getElementById('engForm');
+            var body=new URLSearchParams({provider: f.provider.value.trim(), api_base: f.api_base.value.trim(), api_key: f.api_key.value.trim(), model_name: f.model_name.value.trim(), persona: f.persona.value.trim()});
+            if(!f.api_base.value.trim()){ layer.msg('API地址不能为空'); return; }
+            fetch("{{ url_for('admin.ai_engines_add') }}", {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: body.toString()})
+              .then(function(){ layer.closeAll(); location.reload(); });
+         });
+      }
+    });
   }
-  document.getElementById('addBtn').addEventListener('click', openAdd);
+  
+  var btn = document.getElementById('addBtn');
+  if(btn) btn.addEventListener('click', openAdd);
 });
-function testEngine(id){
-  layui.layer.load(2);
+
+window.testEngine = function(id){
+  var idx = layui.layer.load(2, {shade: [0.5,'#000']});
   fetch("{{ url_for('admin.ai_engines_test', id=0) }}".replace('0', String(id)))
     .then(function(r){ return r.json(); })
-    .then(function(resp){ layui.layer.closeAll('loading'); var ok = resp.status==='ok'; layui.layer.open({title: ok?'测试成功':'测试失败', area:['640px','420px'], content: '<div style="white-space:pre-wrap;line-height:1.6">'+ (resp.preview||resp.message||'无详情') +'</div>'}); })
-    .catch(function(){ layui.layer.closeAll('loading'); layui.layer.msg('测试失败'); });
+    .then(function(resp){ 
+      layui.layer.close(idx); 
+      var ok = resp.status==='ok'; 
+      layui.layer.open({
+        title: false,
+        skin: 'layui-layer-molv',
+        area:['640px','420px'], 
+        shadeClose: true,
+        content: '<div style="padding:20px; background:#0f172a; color:#a5b4fc; height:100%; box-sizing:border-box;"><h3 style="color:#fff; margin-bottom:15px; border-bottom:1px solid #334155; padding-bottom:10px;">'+(ok?'测试成功':'测试失败')+'</h3><div style="white-space:pre-wrap;line-height:1.6; font-family:monospace;">'+ (resp.preview||resp.message||'无详情') +'</div></div>'
+      }); 
+    })
+    .catch(function(){ layui.layer.close(idx); layui.layer.msg('测试请求失败'); });
 }
-function setDefault(id, base, key, model){
+
+window.setDefault = function(id, base, key, model){
   try{
     if(base){ localStorage.setItem('cherry_api_base', String(base)); }
     if(key){ localStorage.setItem('cherry_api_key', String(key)); }
@@ -91,8 +394,8 @@ function setDefault(id, base, key, model){
     localStorage.setItem('cherry_engine_id', String(id));
     fetch("{{ url_for('admin.ai_engines_set_default', id=0) }}".replace('0', String(id)), { method: 'POST' })
       .then(function(r){ return r.json(); })
-      .then(function(){ layui.layer.msg('已设为默认引擎'); })
-      .catch(function(){ layui.layer.msg('默认引擎写入服务端失败'); });
+      .then(function(){ layui.layer.msg('已设为默认引擎', {icon: 1}); })
+      .catch(function(){ layui.layer.msg('默认引擎写入服务端失败', {icon: 2}); });
   }catch(e){ layui.layer.msg('设置失败'); }
 }
 </script>
